@@ -49,13 +49,13 @@ LEAD_PUNCT = " ,.;:!?-–—"
 SLOT_VI = {"name": "[tên]", "names": "[các tên]", "x": "[tên X]", "o": "[tên O]", "cell": "[ô cờ]"}
 SIT_VI = {
     "welcome": "Chào người mới vào live", "promo": "Nhắc chơi / quảng bá (định kỳ)", "queued": "Đã vào hàng chờ",
-    "next_up": "Hạng 1 vào ván tiếp theo", "match_start": "Trận mới", "vs_ai": "Đấu với máy",
+    "next_up": "Hạng 1 vào ván tiếp theo", "match_start": "Trận mới", "vs_ai": "Đấu với máy (chỉ khi chờ 60 giây không có người thứ hai)",
     "champion_stays": "Người thắng giữ ghế", "your_turn": "Tới lượt (X = giọng nữ, O = giọng nam)",
     "move_played": "Vừa đánh (đọc ô cờ)", "invalid_move": "Tọa độ sai", "cell_taken": "Ô đã có quân",
     "not_your_turn": "Chưa tới lượt", "timeout_warn": "Sắp hết giờ", "timeout_loss": "Thua vì hết giờ",
     "win": "Thắng", "lose": "Thua (động viên)", "draw": "Hòa", "thanks_like": "Cảm ơn thả tim (gộp nhiều tên)",
     "thanks_share": "Cảm ơn chia sẻ (gộp nhiều tên)", "thanks_gift": "Cảm ơn tặng quà", "follow": "Cảm ơn follow",
-    "rank_up": "Khen tăng hạng", "rank_top": "Vừa lên hạng 1", "waiting": "Đang chờ người chơi",
+    "rank_up": "Khen tăng hạng", "rank_top": "Vừa lên hạng 1", "waiting": "Bàn trống — mời khách vào chơi (khi không có ai đánh)",
     "game_cancelled": "Ván bị hủy", "goodbye": "Nghỉ / tạm biệt", "coord_letter": "Chữ cột A–O (cả 2 giọng)",
     "coord_number": "Số hàng 1–19 (cả 2 giọng)", "name_generic": "Thay cho tên không đọc được (cả 2 giọng)",
     "name_ai": "Tên máy (cả 2 giọng)", "join": "Nối danh sách tên (cả 2 giọng)",

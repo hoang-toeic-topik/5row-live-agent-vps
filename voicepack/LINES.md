@@ -17,11 +17,11 @@ Tạo tự động từ `voicepack/lines.json` bằng `python3 tools/gen_voicepa
 
 | giọng | số câu | số clip | ký tự |
 |---|---:|---:|---:|
-| nam | 100 | 128 | 2591 |
-| nu | 98 | 126 | 2496 |
-| **tổng** | 198 | 254 | **5087** |
+| nam | 102 | 130 | 2747 |
+| nu | 100 | 128 | 2658 |
+| **tổng** | 202 | 258 | **5405** |
 
-Ước tính: model `eleven_multilingual_v2` = 1 credit/ký tự → **~5087 credits** cho cả bộ (~$1.53 nếu tính $0.30/1k credits; nằm gọn trong gói Starter 30k credits/tháng). Model `eleven_flash_v2_5` / `eleven_turbo_v2_5` chỉ tốn 0.5 credit/ký tự. Tạo lại từng câu sẽ tốn thêm.
+Ước tính: model `eleven_multilingual_v2` = 1 credit/ký tự → **~5405 credits** cho cả bộ (~$1.62 nếu tính $0.30/1k credits; nằm gọn trong gói Starter 30k credits/tháng). Model `eleven_flash_v2_5` / `eleven_turbo_v2_5` chỉ tốn 0.5 credit/ký tự. Tạo lại từng câu sẽ tốn thêm.
 
 ## Chào người mới vào live — `welcome` (6)
 
@@ -65,7 +65,7 @@ Tạo tự động từ `voicepack/lines.json` bằng `python3 tools/gen_voicepa
 | start.04 | nu | Bàn cờ đã sẵn sàng: {x} cầm X, {o} cầm O. Bắt đầu! | “Bàn cờ đã sẵn sàng:” + [tên X] + “cầm X,” + [tên O] + “cầm O. Bắt đầu!” |
 | start.05 | nam | {x} gặp {o}! X đi trước nhé, mọi người cổ vũ nào. | [tên X] + “gặp” + [tên O] + “X đi trước nhé, mọi người cổ vũ nào.” |
 
-## Đấu với máy — `vs_ai` (4)
+## Đấu với máy (chỉ khi chờ 60 giây không có người thứ hai) — `vs_ai` (4)
 
 | id | giọng | câu | ghép khi phát |
 |---|---|---|---|
@@ -244,14 +244,18 @@ Tạo tự động từ `voicepack/lines.json` bằng `python3 tools/gen_voicepa
 | ranktop.03 | nam | {name} chiếm ngôi đầu bảng rồi! | [tên] + “chiếm ngôi đầu bảng rồi!” |
 | ranktop.04 | nu | Đầu bảng đổi chủ! {name} đang đứng hạng một. | “Đầu bảng đổi chủ!” + [tên] + “đang đứng hạng một.” |
 
-## Đang chờ người chơi — `waiting` (4)
+## Bàn trống — mời khách vào chơi (khi không có ai đánh) — `waiting` (8)
 
 | id | giọng | câu | ghép khi phát |
 |---|---|---|---|
-| wait.01 | nu | Đang chờ người chơi, thả tim leo lên hạng một để vào đánh ngay! | “Đang chờ người chơi, thả tim leo lên hạng một để vào đánh ngay!” |
-| wait.02 | nam | Bàn cờ đang trống, ai đứng hạng một sẽ được vào đánh nhé. | “Bàn cờ đang trống, ai đứng hạng một sẽ được vào đánh nhé.” |
-| wait.03 | nu | Bàn cờ đang chờ đối thủ, chia sẻ live để leo hạng và vào trận nha! | “Bàn cờ đang chờ đối thủ, chia sẻ live để leo hạng và vào trận nha!” |
-| wait.04 | nam | Mọi người ơi, thả tim, chia sẻ để lên hạng một, vậy là được vào chơi! | “Mọi người ơi, thả tim, chia sẻ để lên hạng một, vậy là được vào chơi!” |
+| wait.01 | nu | Bàn đang trống, thả tim, chia sẻ để lên hạng một và vào đánh ván đầu tiên nhé! | “Bàn đang trống, thả tim, chia sẻ để lên hạng một và vào đánh ván đầu tiên nhé!” |
+| wait.02 | nam | Truy cập trang 5row.online để đánh ván tiếp theo nha! | “Truy cập trang five row chấm online để đánh ván tiếp theo nha!” |
+| wait.03 | nu | Mời mọi người vào chơi cờ caro! Ai đứng hạng một sẽ được vào bàn. | “Mời mọi người vào chơi cờ caro! Ai đứng hạng một sẽ được vào bàn.” |
+| wait.04 | nam | Bàn cờ đang chờ người chơi đầu tiên, thả tim để leo lên hạng một nào! | “Bàn cờ đang chờ người chơi đầu tiên, thả tim để leo lên hạng một nào!” |
+| wait.05 | nu | Chưa có ai đánh cả, bạn muốn làm người mở màn không? Chia sẻ live để lên hạng nha. | “Chưa có ai đánh cả, bạn muốn làm người mở màn không? Chia sẻ live để lên hạng nha.” |
+| wait.06 | nam | Mời các cao thủ vào bàn! Thả tim, chia sẻ, tặng quà đều được cộng điểm leo hạng. | “Mời các cao thủ vào bàn! Thả tim, chia sẻ, tặng quà đều được cộng điểm leo hạng.” |
+| wait.07 | nu | Bàn cờ vẫn đang đợi, ai lên hạng một trước là được đánh trước nhé. | “Bàn cờ vẫn đang đợi, ai lên hạng một trước là được đánh trước nhé.” |
+| wait.08 | nam | Ai muốn thử tài cờ caro thì leo lên hạng một nhé, mình đang chờ bạn đó! | “Ai muốn thử tài cờ caro thì leo lên hạng một nhé, mình đang chờ bạn đó!” |
 
 ## Ván bị hủy — `game_cancelled` (3)
 
