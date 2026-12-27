@@ -13,3 +13,7 @@
 *.secret
 *.dpapi
 tts-cache/
+# voice pack audio is generated locally and shipped in the release zip, never committed
+/voicepack/out/
+/voicepack/manifest.json
+__pycache__/
