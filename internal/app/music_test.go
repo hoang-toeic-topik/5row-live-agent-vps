@@ -12,11 +12,11 @@ func TestMusicState(t *testing.T) {
 	c := config.Default()
 	c.AudioDir = t.TempDir()
 	m := musicState(c)
-	if !m.On || m.URL != "/overlay/assets/nhac-nen-dan-tranh.mp3" || m.Volume != 0.4 || m.Duck != 0.4*0.25 {
+	if !m.On || m.URL != "/overlay/assets/nhac-nen.mp3" || m.Volume != 0.4 || m.Duck != 0.4*0.25 {
 		t.Fatalf("default %+v", m)
 	}
 	c.MusicFile = "nhac co.mp3" // not there yet: keep the built-in loop
-	if musicState(c).URL != "/overlay/assets/nhac-nen-dan-tranh.mp3" {
+	if musicState(c).URL != "/overlay/assets/nhac-nen.mp3" {
 		t.Fatal("missing file must fall back to the built-in loop")
 	}
 	if err := os.WriteFile(filepath.Join(c.AudioDir, "nhac co.mp3"), []byte("x"), 0o644); err != nil {

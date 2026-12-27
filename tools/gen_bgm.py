@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate web/assets/nhac-nen-dan-tranh.mp3: a quiet, seamless pentatonic plucked-string loop.
+"""Generate web/assets/dan-tranh-loop.mp3: a quiet, seamless pentatonic plucked-string loop.
 
 Everything is synthesised here (Karplus-Strong plucked strings, a generated
 reverb impulse), so the result has no third-party rights: CC0 / public domain.
@@ -183,7 +183,7 @@ def run(args):
 
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "web", "assets", "nhac-nen-dan-tranh.mp3")
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "web", "assets", "dan-tranh-loop.mp3")
     with tempfile.TemporaryDirectory() as td:
         dry = os.path.join(td, "dry.wav")
         ir = os.path.join(td, "ir.wav")

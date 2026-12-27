@@ -587,7 +587,7 @@ type MusicState struct {
 }
 
 func musicState(c config.Config) MusicState {
-	m := MusicState{On: c.Music && !c.Muted, URL: "/overlay/assets/nhac-nen-dan-tranh.mp3", Volume: float64(c.MusicVolume) / 100}
+	m := MusicState{On: c.Music && !c.Muted, URL: "/overlay/assets/nhac-nen.mp3", Volume: float64(c.MusicVolume) / 100}
 	m.Duck = m.Volume * float64(c.MusicDuck) / 100
 	if c.MusicFile != "" {
 		if st, err := os.Stat(filepath.Join(c.AudioDir, filepath.Base(c.MusicFile))); err == nil && !st.IsDir() {

@@ -278,9 +278,10 @@ readable versions of it.
 - The audio overlay plays a quiet loop under the voice: `music` (on/off, also the **Nhạc nền** button),
   `musicVolume` (0–100, default 40), `musicDuck` (volume while a line plays, % of `musicVolume`,
   default 25). **Mute** and **Emergency Stop** silence the music too. Changes apply live.
-- The built-in `web/assets/nhac-nen-dan-tranh.mp3` (44.1 kHz, about −23 LUFS, see `web/assets/MUSIC-LICENSE.txt`) is a 73 s seamless đàn tranh-style pentatonic loop synthesised by
-  `tools/gen_bgm.py` (no samples, no third-party rights: CC0). Regenerate with
-  `python3 tools/gen_bgm.py` (needs ffmpeg).
+- The built-in `web/assets/nhac-nen.mp3` (4:29, stereo 44.1 kHz, turned down to about −26 LUFS so it stays
+  under the voice) is the "no copyright" background track supplied by the channel owner; see
+  `web/assets/MUSIC-LICENSE.txt`. `tools/gen_bgm.py` can still synthesise the CC0 đàn tranh loop
+  (`python3 tools/gen_bgm.py web/assets/dan-tranh-loop.mp3`) as an alternative.
 - To use your own **licensed** track, copy it into `audioDir` and set `musicFile` to its file name.
   Missing files fall back to the built-in loop. Don't commit third-party music to this repo.
 
