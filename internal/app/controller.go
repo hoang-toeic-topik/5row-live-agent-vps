@@ -60,6 +60,7 @@ func (a *App) controllerLoop(ctx context.Context, done chan struct{}) {
 			f(ctx)
 		case <-t.C:
 			a.tick(ctx)
+			a.boardTick(a.now())
 			a.promo()
 		}
 	}
@@ -140,8 +141,7 @@ func short(id string) string {
 
 func (a *App) tryStart(ctx context.Context) {
 	c := a.cfg.Get()
-	a.queue.SetLimit(c.QueueLimit)
-	now := time.Now()
+	now := a.now()
 	a.mu.Lock()
 	if now.Before(a.nextTryAt) {
 		a.mu.Unlock()
@@ -153,26 +153,35 @@ func (a *App) tryStart(ctx context.Context) {
 	a.mu.Unlock()
 
 	hasChamp := champ.ID != "" && champ.ID != "ai"
+	need := 2
 	if hasChamp {
-		a.queue.Remove(champ.ID) // if the champion re-commented, don't let them face themselves
+		need = 1
 	}
-	n := a.queue.Len()
+	// Rank #1 of the leaderboard (present viewers, points since they last
+	// played) is called next; see pickPlayers for the invite window.
+	players, inviting := a.pickPlayers(need, now)
+	if inviting {
+		a.publishWaiting()
+		return
+	}
+	n := len(players)
+	solo := func() bool { // true while the lone player still waits for a human
+		a.mu.Lock()
+		defer a.mu.Unlock()
+		if a.soloSince.IsZero() {
+			a.soloSince = now
+		}
+		return now.Sub(a.soloSince) < time.Duration(c.AIWaitSeconds)*time.Second
+	}
 	var x, o game.Viewer
 	switch {
 	case hasChamp && n >= 1:
 		// Winner stays on (king of the hill): the champion defends; the
-		// next challenger (highest interaction score) moves first.
-		ch, _ := a.queue.PopBest(a.scoreOf)
-		x, o = ch, champ
+		// challenger (#1 on the board) moves first.
+		x, o = players[0], champ
 	case hasChamp && allowAI:
-		// Champion is waiting with an empty queue: offer an AI challenger after the wait.
-		a.mu.Lock()
-		if a.soloSince.IsZero() {
-			a.soloSince = now
-		}
-		wait := now.Sub(a.soloSince) < time.Duration(c.AIWaitSeconds)*time.Second
-		a.mu.Unlock()
-		if wait {
+		// Champion is waiting with nobody in line: offer an AI challenger after the wait.
+		if solo() {
 			a.publishWaiting()
 			return
 		}
@@ -181,22 +190,13 @@ func (a *App) tryStart(ctx context.Context) {
 		a.publishWaiting()
 		return
 	case n >= 2:
-		// Highest interaction score among the viewers who asked to play goes first.
-		x, _ = a.queue.PopBest(a.scoreOf)
-		o, _ = a.queue.PopBest(a.scoreOf)
+		x, o = players[0], players[1]
 	case n == 1 && allowAI:
-		a.mu.Lock()
-		if a.soloSince.IsZero() {
-			a.soloSince = now
-		}
-		wait := now.Sub(a.soloSince) < time.Duration(c.AIWaitSeconds)*time.Second
-		a.mu.Unlock()
-		if wait {
+		if solo() {
 			a.publishWaiting()
 			return
 		}
-		x, _ = a.queue.PopBest(a.scoreOf)
-		o = game.Viewer{ID: "ai", Name: "5Row AI"}
+		x, o = players[0], game.Viewer{ID: "ai", Name: "5Row AI"}
 	default:
 		a.mu.Lock()
 		a.soloSince = time.Time{}
@@ -212,14 +212,7 @@ func (a *App) tryStart(ctx context.Context) {
 	op := api.Player{ID: o.ID, Name: o.Name, AI: o.ID == "ai"}
 	v, err := a.client().CreateMatch(cctx, sess, api.Player{ID: x.ID, Name: x.Name}, op)
 	if err != nil {
-		// Put the players back for a retry, but never re-queue the champion
-		// (champ.ID is "" when there is no champion, so both are re-queued then).
-		if !op.AI && o.ID != champ.ID {
-			a.queue.PushFront(o)
-		}
-		if x.ID != champ.ID {
-			a.queue.PushFront(x)
-		}
+		// Nobody was taken off the board, so the same players are picked on retry.
 		a.mu.Lock()
 		a.nextTryAt = time.Now().Add(5 * time.Second)
 		a.mu.Unlock()
@@ -230,6 +223,11 @@ func (a *App) tryStart(ctx context.Context) {
 		return
 	}
 	a.Logf("match %s created: X=%s O=%s test=%v", short(v.ID), v.X.Name, v.O.Name, v.Test)
+	for _, p := range []game.Viewer{x, o} {
+		if p.ID != "ai" && p.ID != champ.ID {
+			a.board.Played(p.ID, c.BoardResetOnPlay) // their points bought this match
+		}
+	}
 	if mode == ModeSimulator && !v.Test && !IsLocalURL(a.apiURL()) {
 		// Safety net: a simulator must never run a public match.
 		a.mu.Lock()
@@ -243,8 +241,9 @@ func (a *App) tryStart(ctx context.Context) {
 }
 
 func (a *App) publishWaiting() {
+	n := len(a.board.Ranked(a.now(), a.excluded()))
 	a.mu.Lock()
-	key := fmt.Sprint(a.queue.Len(), a.mode)
+	key := fmt.Sprint(n, a.mode, a.lb.invite.ID)
 	changed := key != a.lastWaitPub
 	a.lastWaitPub = key
 	a.mu.Unlock()
@@ -452,18 +451,12 @@ func (a *App) promo() {
 		return
 	}
 	a.lastPromo = time.Now()
-	var lead *api.ScoreRow
-	for _, r := range a.local {
-		if lead == nil || r.Points > lead.Points {
-			lead = r
-		}
-	}
 	a.mu.Unlock()
 	text := c.Templates.Promo
-	if lead != nil && lead.Points > 0 && c.Templates.Leader != "" {
-		text += " " + audio.Fill(c.Templates.Leader, map[string]string{"username": audio.SpeakableName(lead.Name, c.BadWords), "points": fmt.Sprint(lead.Points)})
+	if st := a.board.Ranked(a.now(), a.excluded()); len(st) > 0 && st[0].Points > 0 && c.Templates.Leader != "" {
+		text += " " + audio.Fill(c.Templates.Leader, map[string]string{"username": audio.SpeakableName(st[0].Name, c.BadWords), "points": fmt.Sprint(st[0].Points)})
 	}
-	a.toast("info", "🏆 Điểm cao nhất + đã comment 5row → vào trận tiếp theo")
+	a.toast("info", "🏆 Hạng 1 bảng xếp hạng → vào trận tiếp theo")
 	a.Audio.Enqueue(audio.Item{Text: text, Priority: audio.PrioLow, Key: "promo"}, 0)
 }
 
@@ -505,6 +498,14 @@ type OverlayState struct {
 	CamSlot     bool           `json:"camSlot"`
 	CamLive     bool           `json:"camLive"`
 	Music       MusicState     `json:"music"`
+	// Leaderboard for the next match: present viewers by points since they
+	// last played; rank 1 is called next.
+	Leaderboard []BoardRow  `json:"leaderboard"`
+	Thanks      []Thank     `json:"thanks,omitempty"`     // current like/share thanks batch
+	ThanksMore  int         `json:"thanksMore,omitempty"` // viewers in the batch beyond those listed
+	ThanksAt    int64       `json:"thanksAt,omitempty"`   // local unix ms of the batch
+	Invite      *InviteView `json:"invite,omitempty"`     // viewer called into the next match
+	Praise      *Praise     `json:"praise,omitempty"`     // last rank-up shout-out (shown ~10 s)
 }
 
 // MusicState drives the overlay's background-music loop.
@@ -528,7 +529,7 @@ func musicState(c config.Config) MusicState {
 
 func (a *App) overlayState() OverlayState {
 	c := a.cfg.Get()
-	q := a.queue.Ranked(a.scoreOf) // served in this order
+	q := a.board.Ranked(a.now(), a.excluded()) // called in this order
 	names := []string{}
 	for i, v := range q {
 		if i >= 5 {
@@ -536,6 +537,8 @@ func (a *App) overlayState() OverlayState {
 		}
 		names = append(names, v.Name)
 	}
+	var lv OverlayState
+	a.leaderView(&lv, c.BoardSize) // before a.mu: it reads the board
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	s := OverlayState{
@@ -543,7 +546,9 @@ func (a *App) overlayState() OverlayState {
 		ClockOffset: a.clockOffset, Waiting: c.Templates.Waiting, TurnSeconds: c.TurnSecondsDisplay,
 		Simulated: a.mode == ModeSimulator, Points: c.Points,
 		Theme: c.BoardTheme, Numbering: c.BoardNumbering, CamSlot: c.CamSlot, CamLive: c.CamLive,
-		Music: musicState(c),
+		Music:       musicState(c),
+		Leaderboard: lv.Leaderboard, Thanks: lv.Thanks, ThanksMore: lv.ThanksMore, ThanksAt: lv.ThanksAt,
+		Invite: lv.Invite, Praise: lv.Praise,
 	}
 	if a.match != nil {
 		s.VsAI = a.match.X.AI || a.match.O.AI
@@ -628,10 +633,11 @@ func (a *App) heartbeatOnce(ctx context.Context) {
 		return
 	}
 	comp := a.components()
+	inLine := len(a.board.Ranked(a.now(), a.excluded()))
 	a.mu.Lock()
 	hb := api.Heartbeat{
 		Mode: a.mode, SessionID: a.sessionID, Version: Version, Components: comp,
-		EventCount: a.eventCount.Load(), QueueLen: a.queue.Len(), LastError: a.lastErr, LatencyMs: a.latencyMs,
+		EventCount: a.eventCount.Load(), QueueLen: inLine, LastError: a.lastErr, LatencyMs: a.latencyMs,
 	}
 	a.mu.Unlock()
 	cctx, cancel := context.WithTimeout(ctx, 6*time.Second)
@@ -689,6 +695,10 @@ func (a *App) Status() Status {
 	tok := a.token()
 	comp := a.components()
 	ts := a.tik.Status()
+	queue := []game.Viewer{}
+	for _, v := range a.board.Ranked(a.now(), a.excluded()) {
+		queue = append(queue, game.Viewer{ID: v.ID, Name: v.Name})
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	s := Status{
@@ -701,7 +711,7 @@ func (a *App) Status() Status {
 		Overlay:    a.Hub.Status(),
 		Audio:      a.Audio.Status(),
 		Components: comp,
-		Queue:      a.queue.Snapshot(),
+		Queue:      queue,
 		Match:      a.match,
 		Events:     map[string]int64{"received": a.eventCount.Load(), "pending": int64(len(a.pending)), "accepted": a.sentEv, "duplicates": a.dupEv, "dropped": a.droppedEv},
 		LastError:  a.lastErr, LastErrorAt: unixMs(a.lastErrAt), ServerSet: a.srvSettings,

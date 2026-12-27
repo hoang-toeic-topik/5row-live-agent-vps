@@ -438,7 +438,44 @@
     if (tk !== tickerKey) { tickerKey = tk; $('tickertext').innerHTML = tk; }
 
     if (window.__players) window.__players.update(m);
+    renderNextBoard(s);
     tickClock();
+  }
+
+  // "Bảng xếp hạng vào trận tiếp theo": fills #next-board when the layout has
+  // one (s.leaderboard / s.thanks / s.invite / s.praise from the agent).
+  // Self-contained: its CSS is scoped to #next-board and injected once.
+  function renderNextBoard(s) {
+    const box = document.getElementById('next-board'); if (!box) return;
+    if (!document.getElementById('nb-css')) {
+      const st = document.createElement('style'); st.id = 'nb-css';
+      st.textContent = `#next-board{display:flex;flex-direction:column;gap:6px;font-weight:800;color:#fff}
+#next-board h3{margin:0 0 4px;font-size:24px;text-align:center;color:var(--gold,#ffd34d)}
+#next-board .nb-r{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:8px;padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.32);font-size:23px;transition:background .4s}
+#next-board .nb-r.first{background:rgba(255,190,40,.35);box-shadow:0 0 0 2px var(--gold,#ffd34d) inset}
+#next-board .nb-r.just{background:rgba(255,80,120,.38)} #next-board .nb-r.rise .nb-k::after{content:" ▲";color:#6f6;font-size:16px}
+#next-board .nb-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #next-board .nb-p{font-variant-numeric:tabular-nums}
+#next-board .nb-s{font-size:17px;opacity:.8;font-weight:700} #next-board .nb-e{text-align:center;font-size:22px;opacity:.85;padding:10px}
+#next-board .nb-t{font-size:20px;text-align:center;color:#ffb3c7;min-height:26px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}`;
+      document.head.appendChild(st);
+    }
+    const rows = (s.leaderboard || []).map(r => {
+      const cls = ['nb-r', r.rank === 1 ? 'first' : '', r.just ? 'just' : '', r.rising ? 'rise' : ''].join(' ');
+      const tag = r.invited ? ' 📣' : r.just === 'share' ? ' ↗️' : r.just === 'like' ? ' ❤️' : '';
+      return `<div class="${cls}"><span class="nb-k">${r.rank === 1 ? '👑' : r.rank}</span>` +
+        `<span class="nb-n">${esc(r.name)}${tag}<div class="nb-s">❤️ ${fmt(r.likes)} · ↗️ ${fmt(r.shares)}</div></span>` +
+        `<span class="nb-p">${fmt(r.points)}</span></div>`;
+    }).join('') || '<div class="nb-e">Thả tim, chia sẻ để lên hạng 1<br>và vào trận tiếp theo!</div>';
+    let foot = '';
+    if (s.invite) foot = `📣 Mời <b>${esc(s.invite.name)}</b> vào trận — comment bất kỳ`;
+    else if (s.praise) foot = `⬆ <b>${esc(s.praise.name)}</b> vừa lên hạng ${s.praise.rank}!`;
+    else if (s.thanks && s.thanks.length) {
+      const n = s.thanks.slice(0, 3).map(t => esc(t.name)).join(', ');
+      const more = s.thanks.length - 3 + (s.thanksMore || 0);
+      foot = `Cảm ơn ${n}${more > 0 ? ` và ${more} bạn khác` : ''} ${s.thanks.some(t => t.kind === 'share') ? '❤️↗️' : '❤️'}`;
+    }
+    const html = `<h3>🏆 BẢNG XẾP HẠNG VÀO TRẬN TIẾP THEO</h3>${rows}<div class="nb-t">${foot}</div>`;
+    if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
   }
 
   function tickClock() {

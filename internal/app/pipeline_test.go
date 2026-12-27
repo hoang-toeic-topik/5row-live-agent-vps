@@ -27,6 +27,11 @@ func waitUntil(t *testing.T, d time.Duration, what string, ok func() bool) {
 }
 
 func newTestApp(t *testing.T) (*App, *fakebackend.Server, *httptest.Server) {
+	return newTestAppWith(t, nil)
+}
+
+// newTestAppWith lets a test adjust the app (clock, config) before it runs.
+func newTestAppWith(t *testing.T, setup func(*App)) (*App, *fakebackend.Server, *httptest.Server) {
 	fb := fakebackend.New("tok")
 	fb.Settings.ResultHoldSeconds = 1
 	t.Cleanup(fb.Close)
@@ -44,6 +49,9 @@ func newTestApp(t *testing.T) (*App, *fakebackend.Server, *httptest.Server) {
 		t.Fatal(err)
 	}
 	a.Audio.Configure(a.audioSettings(a.cfg.Get()))
+	if setup != nil {
+		setup(a)
+	}
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
 	a.Run(ctx)

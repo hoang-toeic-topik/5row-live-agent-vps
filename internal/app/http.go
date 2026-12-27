@@ -70,7 +70,6 @@ func (a *App) Handler(web fs.FS) http.Handler {
 		}
 		c = a.cfg.Get()
 		a.Audio.Configure(a.audioSettings(c))
-		a.queue.SetLimit(c.QueueLimit)
 		a.Logf("config saved")
 		a.publishState()
 		writeJSON(w, 200, c)

@@ -33,6 +33,11 @@ type Templates struct {
 	Waiting    string `json:"waiting"`
 	Promo      string `json:"promo"`  // every PromoEverySec while live
 	Leader     string `json:"leader"` // appended to Promo when someone leads
+	// Leaderboard ("Bảng xếp hạng vào trận tiếp theo").
+	Thanks      string `json:"thanks"`      // batched like/share thanks: {names}, {action}
+	Invite      string `json:"invite"`      // calling #1 into the next match: {username}, {seconds}
+	RankUp      string `json:"rankUp"`      // {username}, {rank}
+	RankUpFirst string `json:"rankUpFirst"` // {username} climbed to #1
 }
 
 type Config struct {
@@ -91,6 +96,25 @@ type Config struct {
 	// LIVE Studio camera source can sit under it.
 	CamSlot bool `json:"camSlot"`
 	CamLive bool `json:"camLive"`
+
+	// Leaderboard for the next match. A viewer is present while their last
+	// interaction is younger than PresenceMinutes (TikTok sends no reliable
+	// "left" event); stale viewers drop off. Rank #1 (points since they last
+	// played) is called next: a viewer who has not commented 5row gets
+	// InviteSeconds to comment anything, else the next one is called
+	// (0 = call without waiting). BoardResetOnPlay spends their points.
+	PresenceMinutes  int  `json:"presenceMinutes"`
+	InviteSeconds    int  `json:"inviteSeconds"`
+	BoardSize        int  `json:"boardSize"` // rows on the overlay
+	BoardResetOnPlay bool `json:"boardResetOnPlay"`
+	// Like/share thanks: one on-screen batch at most every ThanksBatchSec,
+	// each viewer at most once per ThanksViewerCooldownSec (per kind), and a
+	// spoken line at most every ThanksSpeakCooldownSec (0 = never spoken).
+	ThanksBatchSec          int `json:"thanksBatchSec"`
+	ThanksViewerCooldownSec int `json:"thanksViewerCooldownSec"`
+	ThanksSpeakCooldownSec  int `json:"thanksSpeakCooldownSec"`
+	// RankPraiseEverySec: at most this often, praise who just climbed (0 = off).
+	RankPraiseEverySec int `json:"rankPraiseEverySec"`
 }
 
 // BoardThemes are the overlay's board looks, BoardNumberings its two numberings.
@@ -114,40 +138,52 @@ func Default() Config {
 		TikFinityURL: "ws://127.0.0.1:21213/",
 		Points:       Points{Like: 1, GiftPerDia: 10, Share: 5, Follow: 5, Comment: 1, Join: 0},
 		Templates: Templates{
-			Welcome:    "Chào mừng {username}! Comment 5row để vào chơi nhé.",
-			ThankGift:  "Cảm ơn {username} đã tặng {gift}!",
-			ThankShare: "Cảm ơn {username} đã chia sẻ live!",
-			Queued:     "{username} đã vào hàng chờ, vị trí {pos}.",
-			MatchStart: "Trận mới: {x} cầm X, {o} cầm O. {x} đi trước!",
-			YourTurn:   "{prev} đã đánh {cell}. Mời bạn {username} đánh nước tiếp theo!",
-			Win:        "Chúc mừng {username} đã chiến thắng!",
-			Draw:       "Trận đấu hòa!",
-			Waiting:    "Comment 5row để vào chơi!",
-			Promo:      "Ai thả tim, chia sẻ, tặng quà nhiều nhất sẽ xếp hạng 1 và được vào trận tiếp theo. Nhớ comment 5row nhé!",
-			Leader:     "Hiện tại {username} đang dẫn đầu với {points} điểm.",
+			Welcome:     "Chào mừng {username}! Comment 5row để vào chơi nhé.",
+			ThankGift:   "Cảm ơn {username} đã tặng {gift}!",
+			ThankShare:  "Cảm ơn {username} đã chia sẻ live!",
+			Queued:      "{username} đã vào hàng chờ, vị trí {pos}.",
+			MatchStart:  "Trận mới: {x} cầm X, {o} cầm O. {x} đi trước!",
+			YourTurn:    "{prev} đã đánh {cell}. Mời bạn {username} đánh nước tiếp theo!",
+			Win:         "Chúc mừng {username} đã chiến thắng!",
+			Draw:        "Trận đấu hòa!",
+			Waiting:     "Thả tim, chia sẻ để lên hạng 1 và vào trận tiếp theo!",
+			Promo:       "Ai thả tim, chia sẻ, tặng quà nhiều nhất sẽ xếp hạng 1 và được vào trận tiếp theo!",
+			Leader:      "Hiện tại {username} đang dẫn đầu với {points} điểm.",
+			Thanks:      "Cảm ơn {names} đã {action}!",
+			Invite:      "Mời {username} vào trận tiếp theo! Comment bất kỳ trong {seconds} giây để nhận lượt nhé.",
+			RankUp:      "{username} vừa lên hạng {rank}, cố lên!",
+			RankUpFirst: "{username} vừa lên hạng 1, trận tiếp theo là của bạn!",
 		},
-		PromoEverySec:      60,
-		TurnSecondsDisplay: 60,
-		QueueLimit:         30,
-		AllowAI:            true,
-		AIWaitSeconds:      45,
-		WelcomeCooldownSec: 8,
-		ThankCooldownSec:   10,
-		AudioGapMs:         300,
-		AudioMaxAgeSec:     20,
-		AudioQueueLimit:    12,
-		AudioClips:         map[string]string{"move": "move.mp3", "gift": "gift.mp3", "win": "win.mp3", "start": "start.mp3"},
-		TTS:                "auto",
-		Volume:             90,
-		Rate:               1.0,
-		Music:              true,
-		MusicVolume:        40,
-		MusicDuck:          25,
-		BoardTheme:         "maple",
-		BoardNumbering:     "coords",
-		CamSlot:            true,
-		CamLive:            true,
-		BadWords:           []string{"đm", "dm", "vcl", "vkl", "cặc", "lồn", "địt", "fuck", "shit", "bitch", "nigger"},
+		PresenceMinutes:         5,
+		InviteSeconds:           20,
+		BoardSize:               8,
+		BoardResetOnPlay:        true,
+		ThanksBatchSec:          5,
+		ThanksViewerCooldownSec: 30,
+		ThanksSpeakCooldownSec:  45,
+		RankPraiseEverySec:      75,
+		PromoEverySec:           60,
+		TurnSecondsDisplay:      60,
+		QueueLimit:              30,
+		AllowAI:                 true,
+		AIWaitSeconds:           45,
+		WelcomeCooldownSec:      8,
+		ThankCooldownSec:        10,
+		AudioGapMs:              300,
+		AudioMaxAgeSec:          20,
+		AudioQueueLimit:         12,
+		AudioClips:              map[string]string{"move": "move.mp3", "gift": "gift.mp3", "win": "win.mp3", "start": "start.mp3"},
+		TTS:                     "auto",
+		Volume:                  90,
+		Rate:                    1.0,
+		Music:                   true,
+		MusicVolume:             40,
+		MusicDuck:               25,
+		BoardTheme:              "maple",
+		BoardNumbering:          "coords",
+		CamSlot:                 true,
+		CamLive:                 true,
+		BadWords:                []string{"đm", "dm", "vcl", "vkl", "cặc", "lồn", "địt", "fuck", "shit", "bitch", "nigger"},
 	}
 }
 
@@ -260,6 +296,29 @@ func (c Config) Sanitised() Config {
 	clamp(&c.PromoEverySec, 0, 3600)
 	if c.Templates.YourTurn == "Đến lượt {username}, bạn hãy đánh tiếp nhé!" { // old default
 		c.Templates.YourTurn = Default().Templates.YourTurn
+	}
+	switch c.Templates.Waiting { // old defaults: joining no longer needs a 5row comment
+	case "Comment 5row để vào chơi!", "Comment ss để vào chơi!":
+		c.Templates.Waiting = Default().Templates.Waiting
+	}
+	if c.Templates.Queued == "{username} đã vào hàng chờ, vị trí {pos}." { // old default: {pos} is now the rank
+		c.Templates.Queued = Default().Templates.Queued
+	}
+	if c.Templates.Promo == "Ai thả tim, chia sẻ, tặng quà nhiều nhất sẽ xếp hạng 1 và được vào trận tiếp theo. Nhớ comment 5row nhé!" {
+		c.Templates.Promo = Default().Templates.Promo
+	}
+	clamp(&c.PresenceMinutes, 1, 120)
+	clamp(&c.InviteSeconds, 0, 120)
+	clamp(&c.BoardSize, 3, 10)
+	clamp(&c.ThanksBatchSec, 1, 60)
+	clamp(&c.ThanksViewerCooldownSec, 0, 3600)
+	clamp(&c.ThanksSpeakCooldownSec, 0, 3600)
+	if c.ThanksSpeakCooldownSec > 0 && c.ThanksSpeakCooldownSec < 30 {
+		c.ThanksSpeakCooldownSec = 30 // spoken thanks stay rare
+	}
+	clamp(&c.RankPraiseEverySec, 0, 3600)
+	if c.RankPraiseEverySec > 0 && c.RankPraiseEverySec < 30 {
+		c.RankPraiseEverySec = 30
 	}
 	for _, t := range []*string{&c.Templates.Promo, &c.Templates.Leader} { // old join keywords
 		*t = strings.ReplaceAll(*t, "comment play hoặc ss để đăng ký nhé", "comment 5row nhé")

@@ -59,7 +59,7 @@ type App struct {
 	Sim     *sim.Simulator
 	tik     *tikfinity.Client
 	dedup   *tikfinity.Dedup
-	queue   *game.Queue
+	board   *game.Board
 	logs    *ringLog
 
 	mu          sync.Mutex
@@ -90,6 +90,10 @@ type App struct {
 	ctrlCancel  context.CancelFunc
 	ctrlDone    chan struct{}
 	lastWaitPub string
+	lb          leaderState
+
+	clock   func() time.Time // tests; nil = time.Now
+	onSpeak func(audio.Item) // tests: every line handed to the audio queue
 
 	eventCount atomic.Int64
 	actions    chan func(context.Context)
@@ -123,7 +127,7 @@ func New(opt Options) (*App, error) {
 		local: map[string]*api.ScoreRow{}, wins: map[string]*WinRow{}, actions: make(chan func(context.Context), 64),
 	}
 	c := cs.Get()
-	a.queue = game.NewQueue(c.QueueLimit)
+	a.board = game.NewBoard(time.Duration(c.PresenceMinutes) * time.Minute)
 	a.sessionID = newSessionID("idle")
 	a.tik = &tikfinity.Client{Handle: func(b []byte) { a.HandleFrame(ModeReal, b) }, Logf: a.Logf}
 	a.Sim = &sim.Simulator{Logf: a.Logf}
@@ -321,7 +325,7 @@ func (a *App) Stop(reason string) {
 	a.mode = ModeIdle
 	a.champion = game.Viewer{}
 	a.mu.Unlock()
-	a.queue.Clear()
+	a.resetLeader()
 	a.Audio.Clear()
 	if prev != ModeIdle {
 		a.Logf("mode: %s stopped (%s)", prev, reason)
@@ -345,7 +349,7 @@ func (a *App) EmergencyStop() {
 // ResetSession: new session id, empty queue and leaderboard, end match.
 func (a *App) ResetSession() {
 	a.endMatch("session reset", true)
-	a.queue.Clear()
+	a.resetLeader()
 	a.dedup.Reset()
 	a.Audio.Clear()
 	a.mu.Lock()
@@ -450,7 +454,8 @@ func (a *App) handleEvent(e tikfinity.Event) {
 	pts := game.Points(c.Points, e)
 	a.queueEvent(api.Event{ID: e.ID, Type: e.Type, UserID: pid, Name: e.Name, Points: pts}, pts)
 	say := audio.SpeakableName(e.Name, c.BadWords)
-	shown := displayName(e.Name, c.BadWords)
+	shown := boardName(e.Name, c.BadWords)
+	answered := a.boardEvent(e, pid, shown, pts)
 	cool := func(s int) time.Duration { return time.Duration(s) * time.Second }
 	switch e.Type {
 	case tikfinity.TypeJoin:
@@ -465,16 +470,17 @@ func (a *App) handleEvent(e tikfinity.Event) {
 		a.toast("gift", fmt.Sprintf("%s tặng %s ×%d (+%d điểm)", shown, gift, e.Repeat, pts))
 		a.Audio.Enqueue(audio.Item{Clip: c.AudioClips["gift"], Priority: audio.PrioNormal}, 0)
 		a.Audio.Enqueue(audio.Item{Text: audio.Fill(c.Templates.ThankGift, map[string]string{"username": say, "gift": gift}), Priority: audio.PrioNormal, Key: "thank:" + pid}, cool(c.ThankCooldownSec))
-	case tikfinity.TypeShare, tikfinity.TypeFollow:
-		verb := "đã chia sẻ"
-		if e.Type == tikfinity.TypeFollow {
-			verb = "đã follow"
-		}
-		a.toast(e.Type, shown+" "+verb)
+	case tikfinity.TypeShare:
+		// thanked in batches (boardTick), never one line per share
+		a.toast(e.Type, shown+" đã chia sẻ")
+	case tikfinity.TypeFollow:
+		a.toast(e.Type, shown+" đã follow")
 		a.Audio.Enqueue(audio.Item{Text: audio.Fill(c.Templates.ThankShare, map[string]string{"username": say}), Priority: audio.PrioLow, Key: "thank:" + pid}, cool(c.ThankCooldownSec))
 	case tikfinity.TypeComment:
 		if game.IsPlayCommand(e.Comment) {
-			a.joinQueue(game.Viewer{ID: pid, Name: shown}, say)
+			if !answered {
+				a.readyUp(game.Viewer{ID: pid, Name: shown}, say)
+			}
 			return
 		}
 		parse := game.ParseCell
@@ -498,45 +504,10 @@ func displayName(n string, bad []string) string {
 	return string(r)
 }
 
-func (a *App) joinQueue(v game.Viewer, say string) {
-	a.mu.Lock()
-	m := a.match
-	a.mu.Unlock()
-	if m != nil && m.Status == api.StatusPlaying && (m.X.ID == v.ID || m.O.ID == v.ID) {
-		a.toast("info", v.Name+" đang chơi")
-		return
-	}
-	pos, err := a.queue.Join(v)
-	switch {
-	case errors.Is(err, game.ErrQueued):
-		a.toast("info", fmt.Sprintf("%s đã ở hàng chờ #%d", v.Name, pos))
-		return
-	case errors.Is(err, game.ErrQueueFull):
-		a.toast("info", "Hàng chờ đã đầy")
-		return
-	}
-	c := a.cfg.Get()
-	a.toast("queue", fmt.Sprintf("%s vào hàng chờ #%d", v.Name, pos))
-	a.Audio.Enqueue(audio.Item{Text: audio.Fill(c.Templates.Queued, map[string]string{"username": say, "pos": fmt.Sprint(pos)}), Priority: audio.PrioLow, Key: "queued"}, 3*time.Second)
-	a.Logf("queue: %s joined at #%d", v.ID, pos)
-	a.publishState()
-}
-
 // WinRow counts session wins for the "top players" panel.
 type WinRow struct {
 	Name string `json:"name"`
 	Wins int    `json:"wins"`
-}
-
-// scoreOf is the session interaction score used to order the queue.
-// Callers must not hold a.mu.
-func (a *App) scoreOf(id string) int64 {
-	a.mu.Lock()
-	defer a.mu.Unlock()
-	if r := a.local[id]; r != nil {
-		return r.Points
-	}
-	return 0
 }
 
 func (a *App) queueEvent(e api.Event, pts int) {

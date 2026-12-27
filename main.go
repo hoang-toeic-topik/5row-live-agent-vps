@@ -36,7 +36,8 @@ func main() {
 	addr := flag.String("addr", "127.0.0.1:19190", "UI/overlay listen address (loopback only)")
 	noBrowser := flag.Bool("no-browser", false, "do not open the operator UI in the browser")
 	cfgDir := flag.String("config-dir", "", "config directory (default: <UserConfigDir>/5row_tiktok_live)")
-	fake := flag.Bool("fake-backend", false, "run a built-in fake backend on 127.0.0.1:19191 and use it (dev/test; nothing leaves this machine)")
+	fake := flag.Bool("fake-backend", false, "run a built-in fake backend (see -fake-addr) and use it (dev/test; nothing leaves this machine)")
+	fakeAddr := flag.String("fake-addr", "127.0.0.1:19191", "listen address of the -fake-backend (loopback only)")
 	envFile := flag.String("env-file", "", "optional dotenv file with ELEVENLABS_API_KEY / ELEVENLABS_VOICE_ID / ELEVENLABS_MODEL_ID")
 	autoSim := flag.Bool("sim", false, "start the simulator immediately")
 	showVersion := flag.Bool("version", false, "print the version and exit")
@@ -58,13 +59,16 @@ func main() {
 
 	opt := app.Options{ConfigDir: *cfgDir}
 	if *fake {
+		if h, _, err := net.SplitHostPort(*fakeAddr); err != nil || (h != "127.0.0.1" && h != "localhost" && h != "::1") {
+			log.Fatalf("-fake-addr must be a loopback address")
+		}
 		fb := fakebackend.New("ttla_fake_dev_token")
-		ln, err := net.Listen("tcp", "127.0.0.1:19191")
+		ln, err := net.Listen("tcp", *fakeAddr)
 		if err != nil {
 			log.Fatalf("fake backend: %v", err)
 		}
 		go http.Serve(ln, fb)
-		opt.APIOverride = "http://127.0.0.1:19191"
+		opt.APIOverride = "http://" + ln.Addr().String()
 		opt.TokenOverride = "ttla_fake_dev_token"
 		log.Printf("fake backend on %s (sandbox)", opt.APIOverride)
 	}
