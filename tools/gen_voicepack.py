@@ -183,6 +183,10 @@ def synth(env, voice, text, args):
     body = {"text": text, "model_id": model,
             "voice_settings": {"stability": args.stability, "similarity_boost": args.similarity,
                                "style": args.style, "use_speaker_boost": True, "speed": args.speed}}
+    if "v3" in model:
+        # eleven_v3 takes stability 0.0 (creative) / 0.5 (natural) / 1.0 (robust) only
+        st = min((0.0, 0.5, 1.0), key=lambda v: abs(v - args.stability))
+        body["voice_settings"] = {"stability": st}
     if "flash" in model or "turbo" in model:
         body["language_code"] = "vi"
     req = urllib.request.Request(
@@ -287,8 +291,11 @@ def write_md(planned, st, path, model):
          "Tạo tự động từ `voicepack/lines.json` bằng `python3 tools/gen_voicepack.py --write-md` — sửa câu trong file JSON, không sửa file này.", "",
          "- **Giọng**: `nu` = giọng nữ ElevenLabs, `nam` = giọng nam ElevenLabs. Câu nói về người cầm **X** dùng giọng nữ,",
          "  người cầm **O** dùng giọng nam; câu chung chia đều hai giọng.",
-         "- **Phần cố định** (trong “ngoặc kép”) = clip ElevenLabs tạo sẵn một lần.",
-         "- **Phần động**: `[tên]` `[tên X]` `[tên O]` `[các tên]` = tên người xem, đọc bằng TTS offline nhỏ (Piper) lúc live;",
+         "- **Phần cố định** (trong “ngoặc kép”) = clip ElevenLabs tạo sẵn **một lần duy nhất** rồi dùng mãi; lúc live",
+         "  KHÔNG gọi ElevenLabs nữa (không phát sinh chi phí). Tên người xem KHÔNG dùng ElevenLabs.",
+         "- **Luật vào trận**: ai xếp **hạng 1** (điểm từ thả tim / chia sẻ / quà / follow) được đánh ván tiếp theo;",
+         "  trong lượt của mình thì comment tọa độ (vd. H8) để đánh.",
+         "- **Phần động**: `[tên]` `[tên X]` `[tên O]` `[các tên]` = tên người xem, đọc bằng TTS offline nhỏ chạy trên máy (Piper, miễn phí) lúc live;",
          "  tên không đọc được / tục → clip “bạn mới”. `[ô cờ]` (vd. H8) = ghép clip chữ (A–O) + clip số (1–19) tạo sẵn.",
          "- Mỗi tình huống có nhiều biến thể, chọn ngẫu nhiên và không lặp lại câu vừa nói.",
          "- Chữ “5row” được gửi cho ElevenLabs là “five row”, “5row.online” là “five row chấm online”.", "",

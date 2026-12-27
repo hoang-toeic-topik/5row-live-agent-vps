@@ -4,8 +4,11 @@ Tạo tự động từ `voicepack/lines.json` bằng `python3 tools/gen_voicepa
 
 - **Giọng**: `nu` = giọng nữ ElevenLabs, `nam` = giọng nam ElevenLabs. Câu nói về người cầm **X** dùng giọng nữ,
   người cầm **O** dùng giọng nam; câu chung chia đều hai giọng.
-- **Phần cố định** (trong “ngoặc kép”) = clip ElevenLabs tạo sẵn một lần.
-- **Phần động**: `[tên]` `[tên X]` `[tên O]` `[các tên]` = tên người xem, đọc bằng TTS offline nhỏ (Piper) lúc live;
+- **Phần cố định** (trong “ngoặc kép”) = clip ElevenLabs tạo sẵn **một lần duy nhất** rồi dùng mãi; lúc live
+  KHÔNG gọi ElevenLabs nữa (không phát sinh chi phí). Tên người xem KHÔNG dùng ElevenLabs.
+- **Luật vào trận**: ai xếp **hạng 1** (điểm từ thả tim / chia sẻ / quà / follow) được đánh ván tiếp theo;
+  trong lượt của mình thì comment tọa độ (vd. H8) để đánh.
+- **Phần động**: `[tên]` `[tên X]` `[tên O]` `[các tên]` = tên người xem, đọc bằng TTS offline nhỏ chạy trên máy (Piper, miễn phí) lúc live;
   tên không đọc được / tục → clip “bạn mới”. `[ô cờ]` (vd. H8) = ghép clip chữ (A–O) + clip số (1–19) tạo sẵn.
 - Mỗi tình huống có nhiều biến thể, chọn ngẫu nhiên và không lặp lại câu vừa nói.
 - Chữ “5row” được gửi cho ElevenLabs là “five row”, “5row.online” là “five row chấm online”.
@@ -14,42 +17,33 @@ Tạo tự động từ `voicepack/lines.json` bằng `python3 tools/gen_voicepa
 
 | giọng | số câu | số clip | ký tự |
 |---|---:|---:|---:|
-| nam | 102 | 131 | 2684 |
-| nu | 100 | 129 | 2602 |
-| **tổng** | 202 | 260 | **5286** |
+| nam | 100 | 128 | 2591 |
+| nu | 98 | 126 | 2496 |
+| **tổng** | 198 | 254 | **5087** |
 
-Ước tính: model `eleven_multilingual_v2` = 1 credit/ký tự → **~5286 credits** cho cả bộ (~$1.59 nếu tính $0.30/1k credits; nằm gọn trong gói Starter 30k credits/tháng). Model `eleven_flash_v2_5` / `eleven_turbo_v2_5` chỉ tốn 0.5 credit/ký tự. Tạo lại từng câu sẽ tốn thêm.
+Ước tính: model `eleven_multilingual_v2` = 1 credit/ký tự → **~5087 credits** cho cả bộ (~$1.53 nếu tính $0.30/1k credits; nằm gọn trong gói Starter 30k credits/tháng). Model `eleven_flash_v2_5` / `eleven_turbo_v2_5` chỉ tốn 0.5 credit/ký tự. Tạo lại từng câu sẽ tốn thêm.
 
 ## Chào người mới vào live — `welcome` (6)
 
 | id | giọng | câu | ghép khi phát |
 |---|---|---|---|
-| welcome.01 | nu | Chào {name}! Comment 5row để vào đánh cờ cùng mọi người nha. | “Chào” + [tên] + “Comment five row để vào đánh cờ cùng mọi người nha.” |
-| welcome.02 | nam | Chào mừng {name} vào live! Muốn chơi thì comment 5row nhé. | “Chào mừng” + [tên] + “vào live! Muốn chơi thì comment five row nhé.” |
-| welcome.03 | nu | {name} tới rồi kìa! Comment 5row là được xếp hàng vào đánh. | [tên] + “tới rồi kìa! Comment five row là được xếp hàng vào đánh.” |
-| welcome.04 | nam | Xin chào {name}! Ở đây đánh cờ caro, comment 5row để tham gia nha. | “Xin chào” + [tên] + “Ở đây đánh cờ caro, comment five row để tham gia nha.” |
-| welcome.05 | nu | Hello {name}! Thả tim, chia sẻ để lên hạng, rồi comment 5row vào chơi nhé. | “Hello” + [tên] + “Thả tim, chia sẻ để lên hạng, rồi comment five row vào chơi nhé.” |
-| welcome.06 | nam | {name} ơi, vào đúng lúc lắm! Comment 5row để giành suất ván sau nha. | [tên] + “ơi, vào đúng lúc lắm! Comment five row để giành suất ván sau nha.” |
+| welcome.01 | nu | Chào {name}! Thả tim, chia sẻ để leo lên hạng một và vào ván sau nha. | “Chào” + [tên] + “Thả tim, chia sẻ để leo lên hạng một và vào ván sau nha.” |
+| welcome.02 | nam | Chào mừng {name} vào live! Ai xếp hạng một sẽ được đánh ván tiếp theo đó. | “Chào mừng” + [tên] + “vào live! Ai xếp hạng một sẽ được đánh ván tiếp theo đó.” |
+| welcome.03 | nu | {name} tới rồi kìa! Thả tim để được cộng điểm, leo hạng vào đánh nhé. | [tên] + “tới rồi kìa! Thả tim để được cộng điểm, leo hạng vào đánh nhé.” |
+| welcome.04 | nam | Xin chào {name}! Ở đây đánh cờ caro, ai đứng hạng một là vào trận kế tiếp. | “Xin chào” + [tên] + “Ở đây đánh cờ caro, ai đứng hạng một là vào trận kế tiếp.” |
+| welcome.05 | nu | Hello {name}! Thả tim, chia sẻ, tặng quà để lên hạng một rồi vào chơi nhé. | “Hello” + [tên] + “Thả tim, chia sẻ, tặng quà để lên hạng một rồi vào chơi nhé.” |
+| welcome.06 | nam | {name} ơi, vào đúng lúc lắm! Leo lên hạng một là ván sau tới lượt bạn. | [tên] + “ơi, vào đúng lúc lắm! Leo lên hạng một là ván sau tới lượt bạn.” |
 
 ## Nhắc chơi / quảng bá (định kỳ) — `promo` (6)
 
 | id | giọng | câu | ghép khi phát |
 |---|---|---|---|
-| promo.01 | nu | Muốn vào đánh thì comment 5row nhé mọi người! | “Muốn vào đánh thì comment five row nhé mọi người!” |
+| promo.01 | nu | Ai xếp hạng một sẽ được đánh ván tiếp theo nhé mọi người! | “Ai xếp hạng một sẽ được đánh ván tiếp theo nhé mọi người!” |
 | promo.02 | nam | Truy cập trang 5row.online để đánh ván tiếp theo nha! | “Truy cập trang five row chấm online để đánh ván tiếp theo nha!” |
-| promo.03 | nu | Ai đứng hạng một bảng xếp hạng sẽ được vào trận tiếp theo. Thả tim, chia sẻ để leo hạng nào! | “Ai đứng hạng một bảng xếp hạng sẽ được vào trận tiếp theo. Thả tim, chia sẻ để leo hạng nào!” |
-| promo.04 | nam | Cách chơi rất dễ: comment 5row để xếp hàng, tới lượt thì comment tọa độ, ví dụ H8. | “Cách chơi rất dễ: comment five row để xếp hàng, tới lượt thì comment tọa độ, ví dụ hát tám.” |
+| promo.03 | nu | Thả tim, chia sẻ để leo lên hạng một và vào ván sau nhé! | “Thả tim, chia sẻ để leo lên hạng một và vào ván sau nhé!” |
+| promo.04 | nam | Cách chơi rất dễ: lên hạng một để vào trận, tới lượt thì comment tọa độ, ví dụ H8. | “Cách chơi rất dễ: lên hạng một để vào trận, tới lượt thì comment tọa độ, ví dụ hát tám.” |
 | promo.05 | nu | Muốn đánh thêm thì truy cập 5row.online, chơi ngay trên trình duyệt nha. | “Muốn đánh thêm thì truy cập five row chấm online, chơi ngay trên trình duyệt nha.” |
-| promo.06 | nam | Thả tim với chia sẻ live là được cộng điểm, điểm cao nhất được vào đánh trước! | “Thả tim với chia sẻ live là được cộng điểm, điểm cao nhất được vào đánh trước!” |
-
-## Đã vào hàng chờ — `queued` (4)
-
-| id | giọng | câu | ghép khi phát |
-|---|---|---|---|
-| queued.01 | nam | {name} đã vào hàng chờ. Thả tim, chia sẻ để lên hạng sớm nha! | [tên] + “đã vào hàng chờ. Thả tim, chia sẻ để lên hạng sớm nha!” |
-| queued.02 | nu | Đã nhận {name}! Bạn đang trong hàng chờ, chuẩn bị tinh thần nhé. | “Đã nhận” + [tên] + “Bạn đang trong hàng chờ, chuẩn bị tinh thần nhé.” |
-| queued.03 | nam | Ok {name}, xếp hàng rồi nhé. Điểm càng cao vào đánh càng sớm. | “Ok” + [tên] + “xếp hàng rồi nhé. Điểm càng cao vào đánh càng sớm.” |
-| queued.04 | nu | {name} đăng ký thành công! Có lượt là mình gọi tên liền. | [tên] + “đăng ký thành công! Có lượt là mình gọi tên liền.” |
+| promo.06 | nam | Thả tim, chia sẻ, tặng quà đều được cộng điểm, hạng một được vào đánh trước! | “Thả tim, chia sẻ, tặng quà đều được cộng điểm, hạng một được vào đánh trước!” |
 
 ## Hạng 1 vào ván tiếp theo — `next_up` (5)
 
@@ -76,7 +70,7 @@ Tạo tự động từ `voicepack/lines.json` bằng `python3 tools/gen_voicepa
 | id | giọng | câu | ghép khi phát |
 |---|---|---|---|
 | vsai.01 | nu | Chưa có đối thủ nên {name} sẽ đấu với máy nhé. Cố lên! | “Chưa có đối thủ nên” + [tên] + “sẽ đấu với máy nhé. Cố lên!” |
-| vsai.02 | nam | {name} đấu với 5Row AI! Ai muốn vào thay máy thì comment 5row nha. | [tên] + “đấu với five row AI! Ai muốn vào thay máy thì comment five row nha.” |
+| vsai.02 | nam | {name} đấu với 5Row AI! Ai muốn vào thay máy thì leo lên hạng một nha. | [tên] + “đấu với five row AI! Ai muốn vào thay máy thì leo lên hạng một nha.” |
 | vsai.03 | nu | Ván này {name} đánh với máy. Thắng được máy là xịn lắm đó! | “Ván này” + [tên] + “đánh với máy. Thắng được máy là xịn lắm đó!” |
 | vsai.04 | nam | Máy vào sân! {name} thử sức với 5Row AI nào. | “Máy vào sân!” + [tên] + “thử sức với five row AI nào.” |
 
@@ -175,9 +169,9 @@ Tạo tự động từ `voicepack/lines.json` bằng `python3 tools/gen_voicepa
 | id | giọng | câu | ghép khi phát |
 |---|---|---|---|
 | lose.01 | nu | {name} chơi hay lắm, ván sau gỡ lại nha! | [tên] + “chơi hay lắm, ván sau gỡ lại nha!” |
-| lose.02 | nu | Không sao {name} ơi, comment 5row để phục thù nhé. | “Không sao” + [tên] + “ơi, comment five row để phục thù nhé.” |
+| lose.02 | nu | Không sao {name} ơi, leo lại hạng một để phục thù nhé. | “Không sao” + [tên] + “ơi, leo lại hạng một để phục thù nhé.” |
 | lose.03 | nam | {name} đừng buồn, thua keo này ta bày keo khác! | [tên] + “đừng buồn, thua keo này ta bày keo khác!” |
-| lose.04 | nam | Cảm ơn {name} đã chiến hết mình, comment 5row để đánh tiếp nha. | “Cảm ơn” + [tên] + “đã chiến hết mình, comment five row để đánh tiếp nha.” |
+| lose.04 | nam | Cảm ơn {name} đã chiến hết mình, thả tim leo hạng để đánh tiếp nha. | “Cảm ơn” + [tên] + “đã chiến hết mình, thả tim leo hạng để đánh tiếp nha.” |
 
 ## Hòa — `draw` (4)
 
@@ -254,17 +248,17 @@ Tạo tự động từ `voicepack/lines.json` bằng `python3 tools/gen_voicepa
 
 | id | giọng | câu | ghép khi phát |
 |---|---|---|---|
-| wait.01 | nu | Đang chờ người chơi, comment 5row để vào đánh ngay! | “Đang chờ người chơi, comment five row để vào đánh ngay!” |
-| wait.02 | nam | Bàn cờ đang trống, ai vào đánh không nào? Comment 5row nhé. | “Bàn cờ đang trống, ai vào đánh không nào? Comment five row nhé.” |
-| wait.03 | nu | Bàn cờ đang chờ đối thủ, comment 5row để vào đánh! | “Bàn cờ đang chờ đối thủ, comment five row để vào đánh!” |
-| wait.04 | nam | Mọi người ơi, comment 5row để vào chơi, chỉ vậy thôi! | “Mọi người ơi, comment five row để vào chơi, chỉ vậy thôi!” |
+| wait.01 | nu | Đang chờ người chơi, thả tim leo lên hạng một để vào đánh ngay! | “Đang chờ người chơi, thả tim leo lên hạng một để vào đánh ngay!” |
+| wait.02 | nam | Bàn cờ đang trống, ai đứng hạng một sẽ được vào đánh nhé. | “Bàn cờ đang trống, ai đứng hạng một sẽ được vào đánh nhé.” |
+| wait.03 | nu | Bàn cờ đang chờ đối thủ, chia sẻ live để leo hạng và vào trận nha! | “Bàn cờ đang chờ đối thủ, chia sẻ live để leo hạng và vào trận nha!” |
+| wait.04 | nam | Mọi người ơi, thả tim, chia sẻ để lên hạng một, vậy là được vào chơi! | “Mọi người ơi, thả tim, chia sẻ để lên hạng một, vậy là được vào chơi!” |
 
 ## Ván bị hủy — `game_cancelled` (3)
 
 | id | giọng | câu | ghép khi phát |
 |---|---|---|---|
 | cancel.01 | nam | Ván này đã dừng lại, mình chuẩn bị ván mới nhé. | “Ván này đã dừng lại, mình chuẩn bị ván mới nhé.” |
-| cancel.02 | nu | Trận đấu bị hủy rồi, comment 5row để vào ván tiếp theo nha. | “Trận đấu bị hủy rồi, comment five row để vào ván tiếp theo nha.” |
+| cancel.02 | nu | Trận đấu bị hủy rồi, ai xếp hạng một sẽ vào ván tiếp theo nha. | “Trận đấu bị hủy rồi, ai xếp hạng một sẽ vào ván tiếp theo nha.” |
 | cancel.03 | nam | Ván cờ tạm dừng, cảm ơn mọi người đã chờ. | “Ván cờ tạm dừng, cảm ơn mọi người đã chờ.” |
 
 ## Nghỉ / tạm biệt — `goodbye` (4)
