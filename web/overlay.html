@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5Row Overlay</title>
+<style>
+  /* 1080×1920 portrait canvas for TikTok LIVE Studio.
+     Layout (top → bottom): TikTok's own header (kept free, 0–150), the 5row.online marquee, the board (as large as fits),
+     player bar, queue bar; then the ticker, 3D players and footer panels on the left and the
+     "Bảng xếp hạng vào trận tiếp theo" (#next-board) on the right. */
+  :root {
+    --x: #ff3d6e; --xd: #7a1030; --o: #19c3ff; --od: #0b3f6b;
+    --gold: #ffe36a; --text: #fff; --muted: #b9c3e6; --ok: #48f59b;
+    --cell: 56px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
+  body { font-family: "Segoe UI", Arial, system-ui, sans-serif; color: var(--text); }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1080px; height: 1920px; overflow: hidden; isolation: isolate;
+    --stagebg: radial-gradient(ellipse 900px 700px at 15% 18%, #3a1470 0%, transparent 60%),
+                radial-gradient(ellipse 900px 800px at 90% 78%, #4a0b55 0%, transparent 60%),
+                linear-gradient(#0a0c22, #08091d 60%, #0d0826); }
+  #stage::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--stagebg); }
+  .abs { position: absolute; }
+
+  /* --- top --- */
+  #tag { top: 96px; right: 40px; font-size: 26px; font-weight: 900; padding: 6px 14px; border-radius: 10px; background: #d81e4a; display: none; z-index: 9; }
+  #conn { right: 14px; top: 14px; width: 16px; height: 16px; border-radius: 50%; background: var(--x); z-index: 9; }
+  #conn.ok { background: var(--ok); }
+  #audiohint { display: none; left: 0; right: 0; top: 30px; text-align: center; font-size: 28px; color: #111; background: var(--gold); padding: 10px; cursor: pointer; z-index: 20; }
+
+  /* --- "Truy cập trang 5row.online để đánh ván tiếp theo": slow marquee at the top, under TikTok's header (as /hotseat on 5row.online).
+     Two identical halves; the row moves by exactly one half, so the loop has no seam. Duration set from the width (MQ_PX_PER_SEC). */
+  #mq { top: 150px; left: 0; right: 0; height: 78px; overflow: hidden; white-space: nowrap; contain: paint; pointer-events: none; z-index: 6;
+    font-size: 54px; font-weight: 900; line-height: 78px; letter-spacing: .01em; color: #39351F;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
+  .mq-row { display: flex; width: max-content; animation: mq var(--mq-dur, 22s) linear infinite; transform: translate3d(0, 0, 0);
+    will-change: transform; backface-visibility: hidden; -webkit-font-smoothing: antialiased; }
+  .mq-half { display: flex; flex: none; }
+  .mq-item { flex: none; padding-right: 150px; }
+  .mq-item .b5 { color: #0067E6; } .mq-item .bo { color: #F59E0B; }
+  @keyframes mq { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+  /* On the dark (neon / light / dark) pages the line sits on an ivory strip so the brand colours read the same. */
+  body:not(.wood) #mq { left: 22px; right: 22px; border-radius: 39px; background: linear-gradient(125deg, #FFF6E2, #F1E2BF); box-shadow: 0 4px 16px #0007;
+    -webkit-mask-image: none; mask-image: none; }
+
+  /* --- player bar: right under the board --- */
+  #players { top: 1384px; left: 22px; right: 22px; height: 84px; display: grid; grid-template-columns: 1fr 86px 1fr; align-items: center; }
+  .pcard { height: 100%; border-radius: 22px; display: flex; align-items: center; gap: 14px; padding: 0 16px; position: relative; overflow: hidden;
+    border: 3px solid; transition: transform .3s, box-shadow .3s, opacity .3s; opacity: .7; }
+  .pcard.x { border-color: var(--x); background: linear-gradient(100deg, #5a0d2b, #2a0b26); }
+  .pcard.o { border-color: var(--o); background: linear-gradient(260deg, #0b3a66, #0c1838); flex-direction: row-reverse; text-align: right; }
+  .pcard.active { opacity: 1; transform: scale(1.03); }
+  .pcard.x.active { box-shadow: 0 0 30px var(--x), inset 0 0 22px #ff3d6e55; }
+  .pcard.o.active { box-shadow: 0 0 30px var(--o), inset 0 0 22px #19c3ff55; }
+  .pcard.win { opacity: 1; box-shadow: 0 0 36px var(--gold); border-color: var(--gold); }
+  .psym { flex: none; width: 60px; height: 60px; border-radius: 50%; display: grid; place-items: center; font-size: 40px; font-weight: 900; background: #0006; border: 3px solid; }
+  .x .psym { color: var(--x); border-color: var(--x); } .o .psym { color: var(--o); border-color: var(--o); }
+  .pinfo { flex: 1; min-width: 0; }
+  .pname { font-size: 32px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pmeta { font-size: 22px; color: var(--muted); font-weight: 700; margin-top: 2px; white-space: nowrap; }
+  .pcard.active .pmeta { color: var(--gold); }
+  .pbar { position: absolute; left: 0; bottom: 0; height: 7px; width: 0; transition: width .25s linear; }
+  .x .pbar { background: var(--x); } .o .pbar { background: var(--o); right: 0; left: auto; }
+  .pbar.low { background: #ffb020 !important; }
+  .ai { font-size: 18px; background: #6b4dff; padding: 2px 9px; border-radius: 8px; margin: 0 6px; vertical-align: middle; }
+  #vs { text-align: center; font-size: 58px; font-weight: 1000; font-style: italic; color: var(--gold); text-shadow: 0 0 18px #ff6d00, 3px 3px #b35000; transform: rotate(-8deg); }
+
+  /* --- board (v2 look: white grid in a neon frame) --- */
+  #frame { top: 240px; left: 50%; transform: translateX(-50%); padding: 12px 14px 14px 8px; border-radius: 30px; background: #141a3a;
+    border: 3px solid #90eaff; box-shadow: 0 0 14px #00b4ff, 0 0 40px #156bff, inset 0 0 12px #0077ff55; }
+  #board { display: grid; grid-template-columns: 40px repeat(15, var(--cell)); grid-template-rows: 34px repeat(19, var(--cell)); }
+  .lbl { color: #9fd8ff; font-size: 25px; font-weight: 800; display: grid; place-items: center; }
+  .c { position: relative; background: linear-gradient(145deg, #232b55, #1b2147); border-right: 2px solid #7f95e6; border-bottom: 2px solid #7f95e6; }
+  .c.l { border-left: 2px solid #9fb2ff; } .c.t { border-top: 2px solid #9fb2ff; }
+  .c.x::before, .c.x::after { content: ""; position: absolute; left: 17%; top: 45.5%; width: 66%; height: 9%; border-radius: 9px; background: #ff4d5e; box-shadow: 0 0 6px #ff2d4a; transform: rotate(45deg); }
+  .c.x::after { transform: rotate(-45deg); }
+  .c.o::before { content: ""; position: absolute; inset: 17%; border: 5px solid #39f08a; border-radius: 50%; box-shadow: 0 0 6px #1fd873; }
+  .c.last { background: #4a2a55; box-shadow: inset 0 0 0 2px #ff8c96; }
+  .c.win { background: #8a6a12; animation: pulse .8s ease-in-out infinite alternate; }
+  @keyframes pulse { to { background: #c79a1c; } }
+  /* Board looks of 5row.online (agent setting boardTheme / boardNumbering, switched live from the control page):
+     body.flat = light / dark board with ✕ and O, body.wood = oak / maple plank with black and white stones. */
+  .c .n { display: none; position: absolute; inset: 0; place-items: center; font-size: 19px; font-weight: 700; color: var(--num, #9fb2ff88); pointer-events: none; }
+  body[data-num=cells] .c:not(.x):not(.o) .n { display: grid; }
+  body[data-theme=light] { --bd: #fff; --rim: #cbd5e1; --ln: #9aa8bc; --lab: #475569; --sx: #E5352B; --so: #1E9E4A; --num: #94a3b8;
+    --plank: 0 10px 30px #000a; --page: linear-gradient(#2a3654, #151d31); }
+  body[data-theme=dark] { --bd: #111A2E; --rim: #2B3A52; --ln: rgba(148,163,184,.55); --lab: #cbd5e1; --sx: #FF6B61; --so: #3DD07A; --num: rgba(203,213,225,.42);
+    --plank: 0 10px 30px #000c; --page: linear-gradient(#0b1222, #050911); }
+  /* Wooden boards = the /hotseat look of 5row.online (app/globals.css: :root[data-board] .match-screen / .match-arena,
+     GameBoard PLANK_SHADOW, board/stones.tsx), drawn ×2 for the 1080 canvas: ivory page with soft hills and leaves around the board. */
+  body.wood { --page:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 100'%3E%3ClinearGradient id='h' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.45' stop-color='%23b4ba83' stop-opacity='.45'/%3E%3Cstop offset='1' stop-color='%23b4ba83' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23h)' d='M0 42 Q80 0 180 60 T420 30 V100 H0Z'/%3E%3Cpath fill='%23879052' d='M0 63 Q40 4 91 14 Q44 45 0 63M13 47 Q8 10 26 0 Q35 22 13 47M37 33 Q54 0 75 1 Q65 24 37 33M34 38 Q66 31 88 49 Q58 58 34 38'/%3E%3C/svg%3E") 0 236px / 1080px auto no-repeat,
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 100'%3E%3Cpath fill='%23b4ba83' opacity='.45' d='M0 60 Q100 5 210 65 T420 38 V100 H0Z'/%3E%3Cpath fill='%23879052' transform='translate(420 95) rotate(180)' d='M0 63 Q40 4 91 14 Q44 45 0 63M13 47 Q8 10 26 0 Q35 22 13 47M37 33 Q54 0 75 1 Q65 24 37 33M34 38 Q66 31 88 49 Q58 58 34 38'/%3E%3C/svg%3E") 0 1128px / 1080px auto no-repeat,
+      linear-gradient(145deg, #F6EAD1, #EEE3C4);
+    --sidex: #111827; --sideo: #94A3B8; }
+  body[data-theme=oak] { --bd: repeating-linear-gradient(2deg, transparent 0 28px, rgba(154,91,21,.06) 32px, transparent 40px 66px),
+      repeating-linear-gradient(-1deg, transparent 0 80px, rgba(255,255,255,.125) 86px, transparent 96px 122px), linear-gradient(125deg, #F4CB7C, #DE9B3E 88%);
+    --rim: #FFD68A; --ring: #FFE7B4; --edge: #9A551A; --front: #8E4E17; --ln: rgba(56,33,11,.84); --lab: #35200E; --num: rgba(53,32,14,.5); }
+  body[data-theme=maple] { --bd: repeating-linear-gradient(2deg, transparent 0 28px, rgba(154,91,21,.06) 32px, transparent 40px 66px),
+      repeating-linear-gradient(-1deg, transparent 0 80px, rgba(255,255,255,.125) 86px, transparent 96px 122px), linear-gradient(125deg, #F7DEAB, #EBC17F 88%);
+    --rim: #FCE2AD; --ring: #FFF3CC; --edge: #BC7D36; --front: #BD8240; --ln: rgba(92,61,27,.84); --lab: #382619; --num: rgba(56,38,25,.5); }
+  body.flat #stage, body.wood #stage { --stagebg: var(--page); }
+  body.flat #frame { background: var(--bd); border: 3px solid var(--rim); box-shadow: var(--plank); border-radius: 22px; }
+  /* The plank: lit rim, a lighter ring inside it, a thick front edge. No border: the same box as the 3 px border + padding of the other looks. */
+  body.wood #frame { background: var(--bd); border: 0; padding: 15px 17px 17px 11px; border-radius: 30px;
+    box-shadow: inset 0 0 0 4px var(--rim), inset 0 0 0 8px var(--ring), inset 0 -11px 0 var(--edge), 0 8px 0 var(--front), 0 16px 28px rgba(98,80,42,.34); }
+  body.wood .c .n { font-weight: 600; font-size: 18px; }
+  body.flat .lbl, body.wood .lbl { color: var(--lab); }
+  body.flat .c, body.wood .c { background: transparent; border-right: 2px solid var(--ln); border-bottom: 2px solid var(--ln); }
+  body.flat .c.l, body.wood .c.l { border-left: 2px solid var(--ln); } body.flat .c.t, body.wood .c.t { border-top: 2px solid var(--ln); }
+  body.flat .c.x::before, body.flat .c.x::after { background: var(--sx); box-shadow: none; }
+  body.flat .c.o::before { border-color: var(--so); box-shadow: none; }
+  body.flat .c.last { background: transparent; box-shadow: inset 0 0 0 3px var(--sx); }
+  body.flat .c.win { background: rgba(30,158,74,.28); animation: none; box-shadow: inset 0 0 0 4px #0b8c54; }
+  body.wood .c.win { background: rgba(0,140,84,.42); animation: none; box-shadow: none; }
+  body.wood .c.x:not(.last)::after { display: none; }
+  body.wood .c.x::before, body.wood .c.o::before { content: ""; position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; right: auto; bottom: auto; transform: none;
+    border-radius: 50%; border: 1px solid; box-shadow: 2px 4px 5px rgba(40,23,7,.45); }
+  body.wood .c.x::before { background: radial-gradient(circle at 32% 26%, #757575 0%, #383838 19%, #181818 47%, #060606 82%); border-color: #0a0a0a; }
+  body.wood .c.o::before { background: radial-gradient(circle at 31% 24%, #fff 0%, #f9f8f3 37%, #e5e2da 67%, #b8b5ad 100%); border-color: #b6b0a2; }
+  body.wood .c.win::before { box-shadow: inset 0 0 0 4px #00C48C, 0 0 0 1px #00C48C, 2px 4px 5px rgba(40,23,7,.45); }
+  body.wood .c.last { background: transparent; box-shadow: none; }
+  body.wood .c.last::after { content: ""; display: block; position: absolute; left: 50%; top: 50%; width: 24%; height: 24%; transform: translate(-50%, -50%);
+    border-radius: 50%; background: #E5352B; box-shadow: none; }
+
+  /* Empty board: one short line in its middle, the grid stays visible around it. */
+  #waiting { display: none; place-items: center; text-align: center; pointer-events: none; z-index: 5; }
+  #waiting > div { padding: 22px 34px; border-radius: 26px; background: rgba(10, 12, 40, .86); border: 3px solid var(--gold); box-shadow: 0 10px 30px #0008; max-width: 92%; }
+  #waiting .big { font-size: 44px; font-weight: 1000; line-height: 1.25; color: var(--gold); }
+  #waiting .small { font-size: 28px; margin-top: 8px; line-height: 1.35; font-weight: 700; }
+  #waiting .small:empty { display: none; }
+  #toasts { left: 140px; right: 140px; top: 470px; display: flex; flex-direction: column; gap: 10px; align-items: center; pointer-events: none; z-index: 8; }
+  .toast { background: rgba(12, 10, 36, .9); border: 2px solid var(--gold); border-radius: 16px; padding: 12px 22px; font-size: 30px; font-weight: 800;
+    text-align: center; box-shadow: 0 6px 24px #0008; animation: tin .25s ease-out; max-width: 100%; }
+  .toast.gift { border-color: #ff4fd8; } .toast.like { border-color: #ff5a8a; } .toast.warn { border-color: var(--x); } .toast.move { border-color: var(--o); }
+  .toast.result { border-color: var(--ok); font-size: 44px; color: var(--gold); }
+  @keyframes tin { from { transform: translateY(-16px); opacity: 0 } to { transform: none; opacity: 1 } }
+
+  /* --- under the board --- */
+  #qbar { top: 1478px; left: 14px; right: 14px; height: 46px; border-radius: 23px; padding: 0 14px; border: 2px solid var(--gold); background: #1a1030cc;
+    display: flex; align-items: center; justify-content: center; gap: 14px; font-size: 25px; font-weight: 700; white-space: nowrap; overflow: hidden; z-index: 6; }
+  #qbar b { color: var(--gold); }
+  #ticker { top: 1530px; left: 0; right: 0; height: 38px; overflow: hidden; z-index: 6; font-size: 23px; font-weight: 800; white-space: nowrap;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+  #ticker > div { display: inline-block; padding-left: 100%; animation: marquee 28s linear infinite; }
+  #ticker span { margin: 0 26px; } #ticker i { color: var(--gold); font-style: normal; }
+  @keyframes marquee { to { transform: translateX(-100%); } }
+
+  /* --- 3D players: transparent layer that sits under the footer --- */
+  #scene { top: 1536px; left: 0; width: 614px; height: 384px; z-index: 3; pointer-events: none; }
+  #scene canvas { width: 100% !important; height: 100% !important; display: block; }
+  .tagname { position: absolute; z-index: 7; transform: translate(-50%, -100%); padding: 6px 18px 6px 8px; border-radius: 30px; font-size: 27px; font-weight: 900;
+    display: flex; align-items: center; gap: 8px; white-space: nowrap; max-width: 420px; background: #fff; color: #222; border: 3px solid;
+    transition: transform .3s, box-shadow .3s, opacity .3s; opacity: .85; }
+  .tagname .s { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 22px; flex: none; }
+  .tagname .nm { overflow: hidden; text-overflow: ellipsis; }
+  .tagname.x { border-color: var(--x); } .tagname.x .s { background: var(--x); }
+  .tagname.o { border-color: var(--o); } .tagname.o .s { background: var(--o); }
+  .tagname.active { opacity: 1; transform: translate(-50%, -100%) scale(1.14); }
+  .tagname.x.active { box-shadow: 0 0 24px var(--x); } .tagname.o.active { box-shadow: 0 0 24px var(--o); }
+  .tagname .turn { display: none; font-size: 20px; color: #fff; padding: 2px 10px; border-radius: 14px; margin-left: 4px; }
+  .tagname.active .turn { display: inline-block; }
+  .tagname.x .turn { background: var(--x); } .tagname.o .turn { background: var(--o); }
+  .tagname::after { content: ""; position: absolute; left: 50%; bottom: -14px; transform: translateX(-50%); border: 8px solid transparent; border-top-color: inherit; }
+  .tagname.x::after { border-top-color: var(--x); } .tagname.o::after { border-top-color: var(--o); }
+
+  /* --- footer (left column): rules + two boards that take turns (like the TikTok game lives) --- */
+  #footer { left: 14px; right: 466px; top: 1758px; height: 150px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; z-index: 5; }
+  #footer .panel:nth-child(2), #footer .panel:nth-child(3) { grid-column: 2; grid-row: 1; animation: swapA 16s infinite; }
+  #footer .panel:nth-child(3) { animation-name: swapB; }
+  @keyframes swapA { 0%, 46% { opacity: 1 } 50%, 96% { opacity: 0 } 100% { opacity: 1 } }
+  @keyframes swapB { 0%, 46% { opacity: 0 } 50%, 96% { opacity: 1 } 100% { opacity: 0 } }
+  #footer .panel h3 { font-size: 20px; padding: 4px 6px 1px; } #footer .r { font-size: 16px; } #footer .rows { padding-bottom: 2px; }
+
+  /* --- right column: "Bảng xếp hạng vào trận tiếp theo" (state.leaderboard / state.thanks) --- */
+  #next-board { right: 14px; top: 1574px; width: 440px; height: 334px; z-index: 6; }
+  #next-board .rows { justify-content: flex-start; gap: 3px; padding: 0 10px 4px; }
+  #next-board .rows:has(> .empty) { justify-content: center; }
+  #next-board h3 { font-size: 23px; line-height: 1.12; white-space: normal; padding: 6px 8px 4px; }
+  .lb { display: flex; align-items: center; gap: 8px; height: 44px; flex: none; padding: 0 8px; border-radius: 12px; font-size: 21px; font-weight: 800; white-space: nowrap; min-width: 0; }
+  .lb .rank { flex: none; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 900; background: #ffffff22; }
+  .lb.r1 { background: linear-gradient(90deg, #FFC43D33, #FFC43D11); box-shadow: inset 0 0 0 2px #FFC43D; }
+  .lb.r1 .rank { background: #e8b500; color: #3a2500; } .lb.r2 .rank { background: #c6d0dc; color: #222; } .lb.r3 .rank { background: #c97a3f; color: #2a1300; }
+  .lb .av { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; font-weight: 900; color: #fff; border: 2px solid #ffffffaa; }
+  .lb .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .lb .pts { flex: none; color: var(--gold); font-weight: 900; }
+  .lb .ls { flex: none; font-size: 16px; font-weight: 700; opacity: .85; }
+  .lb .up { flex: none; color: #48f59b; font-size: 18px; font-weight: 900; }
+  .lb .just { flex: none; font-size: 15px; font-weight: 900; padding: 2px 8px; border-radius: 10px; background: #ff4f8a; color: #fff; }
+  .lb .just.share { background: #19a0ff; }
+  .lb.hot { animation: lbhot 1.6s ease-out 1; }
+  @keyframes lbhot { from { background-color: #ff4f8a55; } to { background-color: transparent; } }
+  .lb .next { flex: none; font-size: 14px; font-weight: 900; padding: 2px 7px; border-radius: 9px; background: #22C55E; color: #fff; }
+  #thanks { flex: none; height: 34px; line-height: 34px; padding: 0 12px; font-size: 18px; font-weight: 800; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    border-top: 1px solid #ffffff33; color: #ffd0e0; }
+  #thanks:empty { display: none; }
+  .panel { border-radius: 18px; border: 2px solid #8f7bff; background: linear-gradient(#141a46d0, #0c0f2ec0); backdrop-filter: blur(2px);
+    box-shadow: 0 0 14px #5e4bffaa, inset 0 0 16px #3b2bb044; overflow: hidden; display: flex; flex-direction: column; }
+  .panel h3 { margin: 0; padding: 7px 6px 4px; text-align: center; font-size: 25px; font-weight: 900; color: var(--gold); white-space: nowrap;
+    text-shadow: 0 2px 0 #7a4a00; letter-spacing: .3px; }
+  .r .arrow { flex: none; color: var(--gold); font-weight: 900; font-size: 19px; text-transform: uppercase; }
+  .r .av { flex: none; width: 29px; height: 29px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 900; color: #fff;
+    border: 2px solid #ffffffaa; }
+  .r .wv { flex: none; color: var(--gold); font-weight: 900; font-size: 19px; }
+  .rows { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; padding: 0 10px 4px; min-height: 0; }
+  .r { display: flex; align-items: center; gap: 6px; font-size: 20px; font-weight: 700; white-space: nowrap; min-width: 0; }
+  .r .k { flex: none; width: 30px; text-align: center; }
+  .r .n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .r .v { flex: none; color: var(--gold); font-weight: 900; }
+  .r .rank { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 900; background: #ffffff22; }
+  .r:nth-child(1) .rank { background: #e8b500; color: #3a2500; } .r:nth-child(2) .rank { background: #c6d0dc; color: #222; } .r:nth-child(3) .rank { background: #c97a3f; color: #2a1300; }
+  .empty { color: var(--muted); font-size: 21px; text-align: center; font-weight: 600; line-height: 1.35; }
+
+  /* --- wooden boards: the rest of the page in the /hotseat colours (ivory plates, olive bars, black ✕ / white O stones) --- */
+  body.wood .pcard { opacity: .82; color: #39351F; border: 3px solid #FFF5DE; background: linear-gradient(125deg, #FFF2D7, #EBD8B3); box-shadow: 0 4px 12px rgba(114,93,36,.2); }
+  body.wood .pcard.o { background: linear-gradient(235deg, #FFF2D7, #EBD8B3); }
+  body.wood .pcard.active { opacity: 1; border-color: #22C55E; box-shadow: 0 0 0 3px #22C55E55, 0 6px 20px rgba(34,197,94,.45); }
+  body.wood .pcard.win { opacity: 1; border-color: #E4A83F; box-shadow: 0 0 0 3px #FFC43D88, 0 6px 24px rgba(217,127,0,.5); }
+  body.wood .pmeta { color: #645C32; } body.wood .pcard.active .pmeta { color: #D97F00; }
+  body.wood .psym { color: transparent; box-shadow: 2px 4px 6px rgba(40,23,7,.4); }
+  body.wood .x .psym { border-color: #0a0a0a; background: radial-gradient(circle at 32% 26%, #757575 0%, #383838 19%, #181818 47%, #060606 82%); }
+  body.wood .o .psym { border-color: #b6b0a2; background: radial-gradient(circle at 31% 24%, #fff 0%, #f9f8f3 37%, #e5e2da 67%, #b8b5ad 100%); }
+  body.wood .x .pbar, body.wood .o .pbar { background: #22C55E; }
+  body.wood .pbar.low { background: #EF4444 !important; }
+  body.wood #vs { color: #FFC43D; text-shadow: 0 0 10px #fff8, 3px 3px #9A551A; }
+  body.wood #waiting > div { background: linear-gradient(160deg, #80854Af2, #4B5229f4); border-color: #FFC43D; box-shadow: 0 10px 28px rgba(75,82,41,.45); color: #fff; }
+  body.wood #waiting .big { color: #FFC43D; text-shadow: 0 3px 0 #2c300f; }
+  body.wood #qbar { border-color: #D0AD6B; background: linear-gradient(125deg, #FFF6E2f0, #F4E1B8f0); color: #39351F; box-shadow: 0 3px 9px rgba(114,93,36,.18); }
+  body.wood #qbar b { color: #B45309; }
+  body.wood #ticker { color: #4D4726; } body.wood #ticker i { color: #B45309; }
+  body.wood .panel { border: 2px solid #B4BA83; background: linear-gradient(160deg, #80854Af0, #4B5229f2); box-shadow: 0 4px 14px rgba(75,82,41,.35); backdrop-filter: none; }
+  body.wood .panel h3 { color: #FFC43D; text-shadow: 0 2px 0 #2c300f; }
+  body.wood .r { color: #fff; } body.wood .r .v, body.wood .r .wv, body.wood .r .arrow { color: #FFD66B; }
+  body.wood .empty { color: #E8E4C8; }
+  body.wood .tagname.x { border-color: var(--sidex); } body.wood .tagname.o { border-color: var(--sideo); }
+  body.wood .tagname.x::after { border-top-color: var(--sidex); } body.wood .tagname.o::after { border-top-color: var(--sideo); }
+  body.wood .tagname.x .s { background: radial-gradient(circle at 32% 26%, #757575 0%, #383838 19%, #181818 47%, #060606 82%); }
+  body.wood .tagname.o .s { background: radial-gradient(circle at 31% 24%, #fff 0%, #f9f8f3 37%, #e5e2da 67%, #b8b5ad 100%); color: #1F2937; box-shadow: inset 0 0 0 1px #b8b5ad; }
+  body.wood .tagname.active { box-shadow: 0 0 0 3px #22C55E, 0 0 20px rgba(34,197,94,.6); }
+  body.wood .tagname .turn { background: #22C55E !important; }
+  body.wood .lb .pts { color: #FFD66B; } body.wood #thanks { color: #FFE9B8; border-top-color: #ffffff40; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="conn" class="abs" title="agent connection"></div>
+  <div id="audiohint" class="abs">Bấm vào đây để bật âm thanh (trình duyệt chặn tự phát)</div>
+  <div id="tag" class="abs">TEST</div>
+
+  <div id="mq" class="abs" role="marquee" aria-label="Truy cập trang 5row.online để đánh ván tiếp theo"><div class="mq-row" id="mqrow" aria-hidden="true">
+    <span class="mq-half"><span class="mq-item">Truy cập trang <span class="b5">5row</span><span class="bo">.online</span> để đánh ván tiếp theo</span><span class="mq-item">Truy cập trang <span class="b5">5row</span><span class="bo">.online</span> để đánh ván tiếp theo</span></span>
+    <span class="mq-half"><span class="mq-item">Truy cập trang <span class="b5">5row</span><span class="bo">.online</span> để đánh ván tiếp theo</span><span class="mq-item">Truy cập trang <span class="b5">5row</span><span class="bo">.online</span> để đánh ván tiếp theo</span></span>
+  </div></div>
+
+  <div id="players" class="abs">
+    <div class="pcard x" id="cx"><div class="psym">X</div><div class="pinfo"><div class="pname" id="nx">—</div><div class="pmeta" id="mx">Đi trước</div></div><div class="pbar" id="bx"></div></div>
+    <div id="vs">VS</div>
+    <div class="pcard o" id="co"><div class="psym">O</div><div class="pinfo"><div class="pname" id="no">—</div><div class="pmeta" id="mo">Đi sau</div></div><div class="pbar" id="bo"></div></div>
+  </div>
+
+  <div id="frame" class="abs"><div id="board"></div></div>
+  <div id="waiting" class="abs"><div><div class="big">Ai xếp hạng 1 sẽ được<br>vào ván tiếp theo</div><div class="small" id="waittext"></div></div></div>
+  <div id="toasts" class="abs"></div>
+
+  <div id="qbar" class="abs"></div>
+  <div id="ticker" class="abs"><div id="tickertext"></div></div>
+
+  <div id="next-board" class="abs panel"><h3>🏆 Bảng xếp hạng vào trận tiếp theo</h3><div class="rows" id="lbrows"></div><div id="thanks"></div></div>
+
+  <div id="scene" class="abs"></div>
+  <div id="tagx" class="tagname x"><span class="s">X</span><span class="nm">—</span><span class="turn"></span></div>
+  <div id="tago" class="tagname o"><span class="s">O</span><span class="nm">—</span><span class="turn"></span></div>
+
+  <div id="footer" class="abs">
+    <div class="panel"><h3>🎁 TẶNG QUÀ ĐỂ…</h3><div class="rows" id="rules"></div></div>
+    <div class="panel"><h3>👑 TOP CAO THỦ</h3><div class="rows" id="masters"></div></div>
+    <div class="panel"><h3>🎁 BXH QUÀ TẶNG</h3><div class="rows" id="toprows"></div></div>
+  </div>
+</div>
+<script>
+(() => {
+  const COLS = 15, ROWS = 19, ENGINE_COLS = 19;
+  const qs = new URLSearchParams(location.search);
+  const preview = qs.get('preview') === '1';
+  const $ = id => document.getElementById(id);
+  const stage = $('stage');
+  function fit() {
+    const s = Math.min(innerWidth / 1080, innerHeight / 1920);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  // Marquee speed as on /hotseat (38 CSS px/s on a phone ≈ 390 px wide). Viewers see this 1080 px canvas at phone
+  // width, so the same speed on screen is 38 × 1080 / 390 canvas px/s. The row is two identical halves moved by one half.
+  const MQ_PX_PER_SEC = 38 * 1080 / 390;
+  function mqSpeed() {
+    const row = $('mqrow'), half = row.scrollWidth / 2;
+    if (half > 0) row.style.setProperty('--mq-dur', Math.max(12, half / MQ_PX_PER_SEC).toFixed(2) + 's');
+  }
+  mqSpeed();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(mqSpeed);
+
+  // Board: portrait column pc = letter (A–O), portrait row pr = number (1–19);
+  // cell (pc, pr) shows engine position[pc*19 + pr]. Same layout as the web spectator page.
+  const board = $('board'); const cells = [];
+  const div = (cls, txt) => { const d = document.createElement('div'); d.className = cls; if (txt != null) d.textContent = txt; return d; };
+  board.appendChild(div('lbl'));
+  for (let pc = 0; pc < COLS; pc++) board.appendChild(div('lbl', String.fromCharCode(65 + pc)));
+  for (let pr = 0; pr < ROWS; pr++) {
+    board.appendChild(div('lbl', pr + 1));
+    for (let pc = 0; pc < COLS; pc++) {
+      const d = div('c' + (pc === 0 ? ' l' : '') + (pr === 0 ? ' t' : ''));
+      d.dataset.base = d.className;
+      d.appendChild(div('n', pr * COLS + pc + 1)); // cell number, row by row as drawn (as on 5row.online)
+      board.appendChild(d); cells[pc * ENGINE_COLS + pr] = d;
+    }
+  }
+  // The "Comment !play" card covers exactly the grid.
+  function placeWaiting() {
+    const w = $('waiting');
+    const first = cells[0], lastCell = cells[(COLS - 1) * ENGINE_COLS + ROWS - 1];
+    const fr = stage.getBoundingClientRect(), k = fr.width / 1080;
+    const a = first.getBoundingClientRect(), b = lastCell.getBoundingClientRect();
+    Object.assign(w.style, { left: (a.left - fr.left) / k + 'px', top: (a.top - fr.top) / k + 'px',
+      width: (b.right - a.left) / k + 'px', height: (b.bottom - a.top) / k + 'px' });
+  }
+  requestAnimationFrame(placeWaiting);
+  // The look chosen on the control page: theme + numbering.
+  let look = '';
+  function applyLook(s) {
+    const th = s.theme || 'neon', nb = s.numbering || 'coords';
+    if (look === th + nb) return;
+    look = th + nb;
+    const b = document.body;
+    b.dataset.theme = th; b.dataset.num = nb;
+    b.classList.toggle('wood', th === 'oak' || th === 'maple');
+    b.classList.toggle('flat', th === 'light' || th === 'dark');
+    requestAnimationFrame(placeWaiting);
+  }
+  if (preview) document.body.classList.add('preview');
+  let state = null;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => Number(n || 0).toLocaleString('vi-VN');
+  let tickerKey = '', lbRendered = null;
+
+  function render() {
+    const s = state; if (!s) return;
+    applyLook(s);
+    const cellsMode = s.numbering === 'cells';
+    const howTo = cellsMode ? 'comment số ô, ví dụ <b>142</b>' : 'comment toạ độ, ví dụ <b>H8</b>';
+    $('tag').style.display = s.simulated ? 'block' : 'none';
+    const m = s.match;
+    const playing = !!(m && m.status === 'PLAYING');
+    $('waiting').style.display = m ? 'none' : 'grid';
+    $('waittext').textContent = s.queueLen === 1 ? 'Cần thêm 1 người chơi nữa' : '';
+
+    const pos = m && m.position && m.position.length === 285 ? m.position : '.'.repeat(285);
+    const last = m && m.moves && m.moves.length ? m.moves[m.moves.length - 1] : null;
+    const win = new Set((m && m.line || []).map(c => c[0] * ENGINE_COLS + c[1]));
+    for (let i = 0; i < 285; i++) {
+      const el = cells[i]; if (!el) continue;
+      let cls = el.dataset.base; const ch = pos[i];
+      if (ch === 'x') cls += ' x'; else if (ch === 'o') cls += ' o';
+      if (last && last[0] * ENGINE_COLS + last[1] === i) cls += ' last';
+      if (win.has(i)) cls += ' win';
+      if (el.className !== cls) el.className = cls;
+    }
+
+    const name = p => p ? esc(p.name) + (p.ai ? '<span class="ai">AI</span>' : '') : '—';
+    $('nx').innerHTML = m ? name(m.x) : 'Chờ người chơi'; $('no').innerHTML = m ? name(m.o) : 'Chờ người chơi';
+    $('tagx').querySelector('.nm').textContent = m ? m.x.name : 'Người chơi X';
+    $('tago').querySelector('.nm').textContent = m ? m.o.name : 'Người chơi O';
+    let mx = 'Đi trước', mo = 'Đi sau';
+    for (const side of ['x', 'o']) {
+      const active = playing && m.turn === side;
+      $('c' + side).classList.toggle('active', active);
+      $('c' + side).classList.toggle('win', !!(m && !playing && m.winner === side));
+      $('tag' + side).classList.toggle('active', active || !!(m && !playing && m.winner === side));
+    }
+    if (m && !playing) {
+      if (m.winner === 'x') { mx = '🏆 THẮNG!'; mo = 'Thua'; }
+      else if (m.winner === 'o') { mo = '🏆 THẮNG!'; mx = 'Thua'; }
+      else { mx = mo = m.status === 'CANCELLED' ? 'Đã dừng' : 'Hòa'; }
+    }
+    $('mx').dataset.idle = mx; $('mo').dataset.idle = mo;
+
+    // queue bar: whose turn, or how to join (queue arrives already in serving order)
+    const ql = s.queueLen || 0, qn = s.queue || [];
+    let q;
+    if (playing) {
+      const who = m.turn === 'x' ? m.x : m.o;
+      q = who.ai ? `🤖 <b>${esc(who.name)}</b> đang suy nghĩ…` : `👉 Tới lượt <b>${esc(who.name)}</b> · ${howTo}`;
+    } else q = `⏳ Hàng chờ: <b>${ql}</b> · Comment <b>5row</b> để lên sàn`;
+    if (qn.length) q += ` · Tiếp theo: <b>${esc(qn[0])}</b>`;
+    $('qbar').innerHTML = q;
+
+    // footer panels (layout of the popular caro lives: rules · top players · gift board)
+    const P = s.points || {};
+    const rules = [['❤️', 'Thả tim', P.like && `+${P.like} điểm`], ['🌹', 'Hoa hồng', P.giftPerDia && `+${P.giftPerDia} điểm`],
+      ['↗️', 'Chia sẻ', P.share && `+${P.share} điểm`], ['➕', 'Follow', P.follow && `+${P.follow} điểm`], ['💬', '5row', 'Lên sàn']]
+      .filter(r => r[2]).slice(-5);
+    $('rules').innerHTML = rules.map(r => `<div class="r"><span class="k">${r[0]}</span><span class="n">${r[1]}</span><span class="arrow">→ ${r[2]}</span></div>`).join('');
+    const hue = n => { let h = 0; for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
+    const av = n => `<span class="av" style="background:hsl(${hue(n)} 60% 45%)">${esc((String(n).trim()[0] || '?').toUpperCase())}</span>`;
+    const medal = i => ['🥇', '🥈', '🥉'][i] || `<span class="rank">${i + 1}</span>`;
+    $('masters').innerHTML = (s.masters || []).slice(0, 5).map((r, i) =>
+      `<div class="r"><span class="k">${medal(i)}</span>${av(r.name)}<span class="n">${esc(r.name)}</span><span class="wv">${r.wins} thắng</span></div>`).join('')
+      || '<div class="empty">Thắng 1 ván<br>để lên bảng cao thủ!</div>';
+    $('toprows').innerHTML = (s.top || []).slice(0, 5).map((r, i) =>
+      `<div class="r"><span class="k">${medal(i)}</span>${av(r.name)}<span class="n">${esc(r.name)}</span><span class="wv">${fmt(r.points)}</span></div>`).join('')
+      || '<div class="empty">Điểm cao nhất + comment<br><b style="color:var(--gold)">ss</b> được ưu tiên lên sàn</div>';
+
+    // "Bảng xếp hạng vào trận tiếp theo": state.leaderboard [{rank, name, points, likes, shares, rising}],
+    // state.thanks [{name, kind: like|share}] (who just liked / shared). Both optional.
+    const lb = Array.isArray(s.leaderboard) ? s.leaderboard : [];
+    const th = Array.isArray(s.thanks) ? s.thanks.filter(t => t && t.name) : [];
+    const just = new Map(th.map(t => [String(t.name), t.kind === 'share' ? 'share' : 'like']));
+    const lbHtml = lb.slice(0, 5).map((r, i) => {
+      const rank = Number(r.rank) || i + 1, nm = String(r.name ?? '');
+      const j = just.get(nm);
+      const extra = rank === 1 ? '<span class="next">VÁN SAU</span>'
+        : j ? `<span class="just ${j}">vừa ${j === 'share' ? 'share' : 'like'}</span>`
+        : `<span class="ls">❤️${fmt(r.likes)} ↗️${fmt(r.shares)}</span>`;
+      return `<div class="lb r${rank}${j ? ' hot' : ''}"><span class="rank">${rank}</span>${av(nm)}<span class="n">${esc(nm)}</span>`
+        + `${r.rising ? '<span class="up">▲</span>' : ''}${extra}<span class="pts">${fmt(r.points)}</span></div>`;
+    }).join('') || '<div class="empty">Thả tim ❤️ và chia sẻ ↗️ để lên hạng<br><b style="color:var(--gold)">Hạng 1</b> được vào ván tiếp theo</div>';
+    const likers = th.filter(t => t.kind !== 'share').map(t => esc(t.name)), sharers = th.filter(t => t.kind === 'share').map(t => esc(t.name));
+    const thHtml = [likers.length ? `${likers.slice(0, 3).join(', ')} đã thả tim` : '', sharers.length ? `${sharers.slice(0, 3).join(', ')} đã chia sẻ` : '']
+      .filter(Boolean).join(' · ');
+    const lbKey = lbHtml + '|' + thHtml;
+    if (lbKey !== lbRendered) { lbRendered = lbKey; $('lbrows').innerHTML = lbHtml; $('thanks').innerHTML = thHtml ? '💖 Cảm ơn ' + thHtml : ''; }
+
+    const tk = [`Comment <i>5row</i> để đăng ký lên sàn đấu`, `<i>5 quân</i> liên tiếp là thắng`, cellsMode ? `Đến lượt thì comment số ô, ví dụ <i>142</i>` : `Đến lượt thì comment toạ độ, ví dụ <i>H8</i> hoặc <i>8 10</i>`, `Điểm cao nhất + comment <i>5row</i> được ưu tiên lên sàn`,
+      `Hết giờ là thua`, `Chơi miễn phí tại <i>5row.online</i>`, P.like ? `Thả tim <i>+${P.like}</i> điểm` : '', P.share ? `Chia sẻ <i>+${P.share}</i> điểm` : '']
+      .filter(Boolean).map(t => `<span>✦ ${t}</span>`).join('');
+    if (tk !== tickerKey) { tickerKey = tk; $('tickertext').innerHTML = tk; }
+
+    if (window.__players) window.__players.update(m);
+    tickClock();
+  }
+
+  function tickClock() {
+    const m = state && state.match;
+    const now = Date.now() + (state ? state.clockOffset || 0 : 0);
+    const total = (m && m.turnSeconds) || (state && state.turnSeconds) || 60;
+    for (const side of ['x', 'o']) {
+      const meta = $('m' + side), bar = $('b' + side), tagTurn = $('tag' + side).querySelector('.turn');
+      if (!m || m.status !== 'PLAYING' || m.turn !== side || !m.deadlineAt) {
+        meta.textContent = meta.dataset.idle || ''; bar.style.width = '0'; tagTurn.textContent = ''; continue;
+      }
+      const left = Math.max(0, Math.ceil((m.deadlineAt - now) / 1000));
+      meta.textContent = `ĐẾN LƯỢT · ${left}s`;
+      tagTurn.textContent = `${left}s`;
+      bar.style.width = Math.min(100, left / total * 100) + '%';
+      bar.classList.toggle('low', left <= 10);
+    }
+  }
+  setInterval(tickClock, 250);
+
+  function toast(t) {
+    const box = $('toasts');
+    const d = div('toast ' + (t.kind || ''), t.text);
+    box.appendChild(d);
+    while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => d.remove(), t.kind === 'result' ? 6000 : 3500);
+  }
+
+  // Audio: only the non-preview overlay plays sound, one clip at a time,
+  // and reports "ended" so the agent can start the next one.
+  let cur = null, curId = null;
+  function done(id) { fetch('/overlay/audio-done?id=' + encodeURIComponent(id), { method: 'POST', headers: { 'X-5row': '1' } }).catch(() => {}); }
+  // Background music: quiet loop from state.music (on/url/volume/duck, set in
+  // the operator UI), ducked while a voice clip plays, kept playing by a watchdog.
+  let music = { on: false, url: '', volume: 0, duck: 0 };
+  const bgm = preview ? null : new Audio();
+  if (bgm) { bgm.loop = true; bgm.volume = 0; bgm.preload = 'auto'; }
+  let fadeT = null;
+  const bgmTarget = () => music.on ? Math.max(0, Math.min(1, cur ? music.duck : music.volume)) : 0;
+  function bgmTo(v) {
+    if (!bgm) return; clearInterval(fadeT);
+    fadeT = setInterval(() => {
+      const d = v - bgm.volume;
+      if (Math.abs(d) < 0.005) { bgm.volume = v; clearInterval(fadeT); if (v === 0 && !music.on) bgm.pause(); }
+      else bgm.volume = Math.max(0, Math.min(1, bgm.volume + d * 0.25));
+    }, 50);
+  }
+  function bgmPlay() {
+    if (!bgm || !music.on || !music.url) return;
+    if (bgm.paused) bgm.play().catch(e => { if (e && e.name === 'NotAllowedError') $('audiohint').style.display = 'block'; });
+  }
+  function applyMusic(m) {
+    if (!bgm || !m) return;
+    const url = m.url || '';
+    music = { on: !!m.on, url, volume: +m.volume || 0, duck: +m.duck || 0 };
+    if (url && bgm.dataset.src !== url) { bgm.dataset.src = url; bgm.src = url; }
+    bgmPlay(); bgmTo(bgmTarget());
+  }
+  if (bgm) {
+    bgm.onerror = () => setTimeout(() => { if (music.on && bgm.dataset.src) { bgm.src = bgm.dataset.src; bgmPlay(); } }, 5000);
+    setInterval(bgmPlay, 5000); // resume after a stall / device change
+  }
+  function play(c) {
+    if (cur) { try { cur.pause(); } catch (e) {} if (curId) done(curId); }
+    const a = new Audio(c.url); a.volume = Math.max(0, Math.min(1, c.volume ?? 1));
+    cur = a; curId = c.id;
+    bgmTo(bgmTarget());
+    const fin = () => { if (curId === c.id) { cur = null; curId = null; done(c.id); bgmTo(bgmTarget()); } };
+    a.onended = fin; a.onerror = fin;
+    a.play().catch(() => { $('audiohint').style.display = 'block'; fin(); });
+  }
+  $('audiohint').onclick = () => { $('audiohint').style.display = 'none'; new Audio().play().catch(() => {}); bgmPlay(); };
+
+  function connect() {
+    const es = new EventSource('/overlay/events' + (preview ? '?preview=1' : ''));
+    es.onopen = () => $('conn').classList.add('ok');
+    es.onerror = () => $('conn').classList.remove('ok');
+    es.addEventListener('state', e => { state = JSON.parse(e.data); applyMusic(state.music); render(); });
+    es.addEventListener('toast', e => toast(JSON.parse(e.data)));
+    es.addEventListener('audio', e => { if (!preview) play(JSON.parse(e.data)); });
+    es.addEventListener('audioStop', () => { if (cur) { cur.pause(); if (curId) done(curId); cur = null; curId = null; } bgmTo(bgmTarget()); });
+  }
+  window.__rerender = render;
+  connect();
+})();
+</script>
+<script type="module">
+// Two stylised 3D players at a small table, on a transparent WebGL layer.
+// The player whose turn it is turns to face the viewers (name tag lights up);
+// the other one turns to look at them. Winner jumps, loser hangs their head.
+import * as THREE from '/overlay/assets/three.module.min.js';
+
+const host = document.getElementById('scene');
+let W = 614, H = 384;
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+} catch (e) { console.warn('WebGL unavailable', e); }
+
+if (renderer) {
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, H, false);
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  host.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+  camera.position.set(0, 2.5, 9.4);
+  camera.lookAt(0, 1.55, 0);
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x4a2a6a, 1.6));
+  const key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(2, 6, 7); scene.add(key);
+  const rimX = new THREE.PointLight(0xff3d6e, 0, 9); rimX.position.set(-3.4, 3.2, 1.5); scene.add(rimX);
+  const rimO = new THREE.PointLight(0x19c3ff, 0, 9); rimO.position.set(3.4, 3.2, 1.5); scene.add(rimO);
+
+  const mat = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .55, metalness: 0, ...o });
+  const SKIN = mat(0xffe0cc), BLACK = mat(0x15121c, { roughness: .3 }), WHITE = mat(0xffffff, { roughness: .2 });
+
+  // table with a tiny caro board
+  const table = new THREE.Group();
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, .1, 40), mat(0xf5efe6));
+  top.position.y = 1.02; table.add(top);
+  const leg = new THREE.Mesh(new THREE.CylinderGeometry(.09, .16, 1, 16), mat(0xd9cfc0)); leg.position.y = .5; table.add(leg);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 256;
+  const g2 = cv.getContext('2d'); g2.fillStyle = '#ffffff'; g2.fillRect(0, 0, 256, 256); g2.strokeStyle = '#9fb3cf'; g2.lineWidth = 3;
+  for (let i = 0; i <= 8; i++) { g2.beginPath(); g2.moveTo(i * 32, 0); g2.lineTo(i * 32, 256); g2.moveTo(0, i * 32); g2.lineTo(256, i * 32); g2.stroke(); }
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const mini = new THREE.Mesh(new THREE.BoxGeometry(1.1, .05, 1.1), [mat(0xdfe7f3), mat(0xdfe7f3), new THREE.MeshStandardMaterial({ map: tex, roughness: .5 }), mat(0xdfe7f3), mat(0xdfe7f3), mat(0xdfe7f3)]);
+  mini.position.y = 1.1; mini.rotation.y = .5; table.add(mini);
+  const pieces = new THREE.Group(); pieces.position.y = 1.15; pieces.rotation.y = .5; table.add(pieces);
+  scene.add(table);
+  const pieceX = mat(0xed2729), pieceO = mat(0x089b40);
+  let pieceCount = -1;
+  function setPieces(m) {
+    const moves = (m && m.moves) || [];
+    const n = Math.min(moves.length, 14);
+    if (n === pieceCount) return; pieceCount = n;
+    pieces.clear();
+    const rnd = i => { const v = Math.sin(i * 12.9898) * 43758.5453; return v - Math.floor(v); };
+    for (let i = 0; i < n; i++) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(.055, .055, .03, 14), i % 2 ? pieceO : pieceX);
+      p.position.set((Math.floor(rnd(i) * 7) - 3) * .125, 0, (Math.floor(rnd(i + 99) * 7) - 3) * .125);
+      pieces.add(p);
+    }
+  }
+
+  function capsule(r, len, m) { return new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), m); }
+
+  // A chibi player. Built facing +z; side = -1 (left, X) or +1 (right, O).
+  function makePlayer(side, female) {
+    const root = new THREE.Group();
+    const look = female
+      ? { shirt: 0xff6f9f, trim: 0xffffff, hair: 0x5a3426, pants: 0xf6c3d6, stool: 0xc46aa0 }
+      : { shirt: 0x2f8cff, trim: 0xffffff, hair: 0x1c1a22, pants: 0x2b3352, stool: 0x3d6fb8 };
+    const shirt = mat(look.shirt), trim = mat(look.trim), hair = mat(look.hair, { roughness: .45 }), pants = mat(look.pants);
+    // stool
+    const stool = new THREE.Mesh(new THREE.CylinderGeometry(.42, .42, .12, 24), mat(look.stool)); stool.position.y = .62; root.add(stool);
+    const sl = new THREE.Mesh(new THREE.CylinderGeometry(.06, .08, .6, 10), mat(0x2d2440)); sl.position.y = .3; root.add(sl);
+    // legs (seated, pointing to the table)
+    for (const lx of [-.17, .17]) {
+      const th = capsule(.13, .32, pants); th.rotation.x = Math.PI / 2; th.position.set(lx, .78, .22); root.add(th);
+      const sh = capsule(.11, .35, female ? SKIN : pants); sh.position.set(lx, .45, .45); root.add(sh);
+      const shoe = new THREE.Mesh(new THREE.SphereGeometry(.13, 14, 10), mat(female ? 0xffffff : 0xf2f2f2)); shoe.scale.set(1, .6, 1.4); shoe.position.set(lx, .2, .52); root.add(shoe);
+    }
+    const body = new THREE.Group(); body.position.y = .72; root.add(body);
+    const torso = capsule(.38, .42, shirt); torso.position.y = .55; torso.scale.set(1, 1, .8); body.add(torso);
+    if (female) { // skirt + sailor collar + bow
+      const skirt = new THREE.Mesh(new THREE.ConeGeometry(.55, .4, 24, 1, true), mat(0xffffff)); skirt.position.y = .2; body.add(skirt);
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(.25, .07, 10, 24), trim); collar.position.set(0, .95, 0); collar.rotation.x = Math.PI / 2; body.add(collar);
+      const bow = new THREE.Group(); bow.position.set(0, .86, .3); body.add(bow);
+      for (const bx of [-1, 1]) { const w = new THREE.Mesh(new THREE.ConeGeometry(.08, .16, 12), mat(0xe0244f)); w.rotation.z = bx * Math.PI / 2; w.position.x = bx * .08; bow.add(w); }
+    } else { // hoodie with strings + a "5" badge
+      const hood = new THREE.Mesh(new THREE.TorusGeometry(.27, .09, 10, 24), shirt); hood.position.set(0, .97, -.06); hood.rotation.x = Math.PI / 2; body.add(hood);
+      for (const sx of [-.07, .07]) { const st = capsule(.018, .16, trim); st.position.set(sx, .8, .3); body.add(st); }
+      const badge = new THREE.Mesh(new THREE.CircleGeometry(.09, 20), trim); badge.position.set(.17, .62, .31); body.add(badge);
+    }
+    // arms reach forward to the table
+    const arms = [];
+    for (const ax of [-1, 1]) {
+      const sh = new THREE.Group(); sh.position.set(ax * .41, .82, 0); body.add(sh);
+      const arm = capsule(.1, .4, shirt); arm.position.y = -.27; sh.add(arm);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(.1, 14, 10), SKIN); hand.position.y = -.56; sh.add(hand);
+      sh.rotation.x = -1.0; sh.rotation.z = ax * .15;
+      arms.push(sh);
+    }
+    // head (big, chibi)
+    const head = new THREE.Group(); head.position.y = 1.52; body.add(head);
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(.52, 32, 24), SKIN); skull.scale.set(1.02, .96, .95); head.add(skull);
+    for (const ex of [-1, 1]) { const ear = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 10), SKIN); ear.position.set(ex * .51, -.04, 0); head.add(ear); }
+    const cap = new THREE.Mesh(new THREE.SphereGeometry(.56, 32, 24, 0, Math.PI * 2, 0, Math.PI * .5), hair);
+    cap.rotation.x = -.3; cap.position.set(0, .05, -.03); head.add(cap);
+    if (female) {
+      // side-swept bangs, long hair, twin tails with pink ties, hair clip
+      const fringe = new THREE.Mesh(new THREE.SphereGeometry(.555, 32, 16, Math.PI * 1.1, Math.PI * .8, Math.PI * .16, Math.PI * .2), hair);
+      fringe.position.y = .02; head.add(fringe);
+      for (const [x, rz] of [[-.36, .35], [.36, -.35]]) { // face-framing locks
+        const lock = capsule(.07, .32, hair); lock.position.set(x, -.12, .36); lock.rotation.z = rz; head.add(lock);
+      }
+      const back = capsule(.45, .55, hair); back.position.set(0, -.33, -.22); back.scale.set(1.08, 1, .55); head.add(back);
+      for (const bx of [-1, 1]) {
+        const tie = new THREE.Mesh(new THREE.SphereGeometry(.08, 12, 10), mat(0xff3d7f)); tie.position.set(bx * .5, .18, -.12); head.add(tie);
+        const tail = capsule(.13, .55, hair); tail.position.set(bx * .66, -.22, -.14); tail.rotation.z = bx * .25; head.add(tail);
+      }
+      const clip = new THREE.Mesh(new THREE.OctahedronGeometry(.09), mat(0xffd23f, { metalness: .3 })); clip.position.set(.34, .36, .3); head.add(clip);
+    } else {
+      // short spiky hair
+      for (const [x, y, z, rx, rz] of [[-.28, .32, .32, -1.1, .5], [-.08, .38, .38, -1.2, .15], [.14, .38, .37, -1.2, -.2], [.32, .3, .3, -1.1, -.55],
+                                        [-.35, .45, 0, -.2, .9], [.35, .45, 0, -.2, -.9], [0, .58, -.05, -.3, 0], [0, .45, -.38, .8, 0]]) {
+        const spike = new THREE.Mesh(new THREE.ConeGeometry(.15, .38, 10), hair); spike.position.set(x, y, z); spike.rotation.set(rx, 0, rz); head.add(spike);
+      }
+    }
+    // big anime eyes: white, coloured iris, pupil, two highlights
+    const iris = mat(female ? 0x8a4bd8 : 0x2a6fd6, { roughness: .2 });
+    for (const ex of [-1, 1]) {
+      const g = new THREE.Group(); g.position.set(ex * .19, -.03, .45); g.rotation.y = ex * .18; head.add(g);
+      const white = new THREE.Mesh(new THREE.SphereGeometry(.1, 18, 14), WHITE); white.scale.set(1, 1.25, .45); g.add(white);
+      const ir = new THREE.Mesh(new THREE.SphereGeometry(.078, 18, 14), iris); ir.scale.set(1, 1.25, .45); ir.position.z = .02; g.add(ir);
+      const pu = new THREE.Mesh(new THREE.SphereGeometry(.042, 14, 10), BLACK); pu.scale.set(1, 1.3, .45); pu.position.z = .04; g.add(pu);
+      const h1 = new THREE.Mesh(new THREE.SphereGeometry(.026, 10, 8), WHITE); h1.position.set(.03, .04, .06); g.add(h1);
+      const h2 = new THREE.Mesh(new THREE.SphereGeometry(.013, 8, 6), WHITE); h2.position.set(-.025, -.04, .06); g.add(h2);
+      if (female) { // lashes
+        const lash = new THREE.Mesh(new THREE.TorusGeometry(.1, .014, 6, 16, Math.PI * .9), BLACK); lash.position.z = .02; lash.scale.set(1, 1.2, 1); lash.rotation.z = Math.PI * .05; g.add(lash);
+        const flick = new THREE.Mesh(new THREE.ConeGeometry(.02, .07, 6), BLACK); flick.position.set(ex * .11, .08, .02); flick.rotation.z = -ex * 1.1; g.add(flick);
+      } else {
+        const brow = capsule(.014, .1, mat(look.hair)); brow.rotation.z = Math.PI / 2 + ex * .15; brow.position.set(0, .19, .02); g.add(brow);
+      }
+      const ch = new THREE.Mesh(new THREE.CircleGeometry(.075, 18), new THREE.MeshBasicMaterial({ color: 0xff8fb0, transparent: true, opacity: female ? .7 : .4 }));
+      ch.position.set(ex * .31, -.16, .42); ch.rotation.y = ex * .5; head.add(ch);
+    }
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(.025, 8, 6), mat(0xf5b59a)); nose.position.set(0, -.1, .5); head.add(nose);
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(.055, .016, 6, 16, Math.PI), mat(0xd0455e)); mouth.position.set(0, -.19, .47); mouth.rotation.z = Math.PI; head.add(mouth);
+    root.position.set(side * 1.75, 0, .1);
+    scene.add(root);
+    return { root, body, head, arms, mouth, side, yaw: 0, headYaw: 0, headPitch: 0, jump: 0, glow: 0 };
+  }
+
+  const P = { x: makePlayer(-1, true), o: makePlayer(1, false) };
+  const tags = { x: document.getElementById('tagx'), o: document.getElementById('tago') };
+  let match = null;
+  window.__players = { update(m) { match = m; setPieces(m); } };
+  if (window.__rerender) window.__rerender();
+
+  const tmp = new THREE.Vector3();
+  const lerp = (a, b, k) => a + (b - a) * k;
+  let last = performance.now(), acc = 0;
+  function frame(now) { try { frame2(now); } catch (e) { console.error(e); } }
+  function frame2(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    acc += dt; if (acc < 1 / 30) return; // 30 fps is plenty and keeps a CPU-only VM happy
+    const step = acc; acc = 0;
+    const t = now / 1000;
+    if (host.offsetWidth && (host.offsetWidth !== W || host.offsetHeight !== H)) { // camera slot on/off resizes the box
+      W = host.offsetWidth; H = host.offsetHeight;
+      renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+    }
+    const playing = !!(match && match.status === 'PLAYING');
+    const k = 1 - Math.pow(.004, step);
+    for (const side of ['x', 'o']) {
+      const p = P[side], other = side === 'x' ? 'o' : 'x';
+      const myTurn = playing && match.turn === side;
+      const theirTurn = playing && match.turn === other;
+      const won = !!(match && !playing && match.winner === side);
+      const lost = !!(match && !playing && match.winner === other);
+      // facing the table = turned toward the centre; my turn = face the viewers
+      const toTable = -p.side * 1.05;
+      const yaw = myTurn || won ? -p.side * .18 : toTable;
+      p.yaw = lerp(p.yaw, yaw, k);
+      p.root.rotation.y = p.yaw;
+      // head: my turn → look at viewers; waiting → look at the opponent
+      p.headYaw = lerp(p.headYaw, myTurn || won ? Math.sin(t * .9) * .12 : theirTurn ? -p.side * .35 : 0, k);
+      p.headPitch = lerp(p.headPitch, lost ? .45 : myTurn ? -.08 + Math.sin(t * 2.2) * .05 : .12, k);
+      p.head.rotation.set(p.headPitch, p.headYaw, myTurn ? Math.sin(t * 1.6) * .07 : 0);
+      // body: breathe; bounce on my turn; jump when winning
+      p.jump = won ? Math.abs(Math.sin(t * 5)) * .35 : lerp(p.jump, 0, k);
+      p.body.position.y = .72 + (myTurn ? Math.abs(Math.sin(t * 3)) * .05 : 0) + p.jump;
+      p.body.scale.y = 1 + Math.sin(t * 2 + p.side) * .015;
+      p.body.rotation.x = lost ? .22 : 0;
+      // arms: my turn → one hand to the chin (thinking); win → both arms up
+      const [a0, a1] = p.side < 0 ? [p.arms[1], p.arms[0]] : [p.arms[0], p.arms[1]];
+      a0.rotation.x = lerp(a0.rotation.x, won ? -2.9 : myTurn ? -2.2 : -1.0, k);
+      a0.rotation.z = lerp(a0.rotation.z, won ? -p.side * .5 : myTurn ? -p.side * .55 : -p.side * .15, k);
+      a1.rotation.x = lerp(a1.rotation.x, won ? -2.9 + Math.sin(t * 10) * .15 : -1.0, k);
+      p.mouth.scale.y = lerp(p.mouth.scale.y, won ? 1.8 : lost ? -1 : 1, k);
+      // rim light shows whose turn it is
+      p.glow = lerp(p.glow, myTurn || won ? 26 : 0, k);
+      (side === 'x' ? rimX : rimO).intensity = p.glow;
+      // name tag above the head
+      p.head.getWorldPosition(tmp); tmp.y += .78; tmp.project(camera);
+      const sx = (tmp.x + 1) / 2 * W, sy = (1 - tmp.y) / 2 * H;
+      tags[side].style.left = (host.offsetLeft + sx) + 'px'; tags[side].style.top = (host.offsetTop + sy) + 'px';
+    }
+    camera.position.x = lerp(camera.position.x, playing ? (match.turn === 'x' ? -.35 : .35) : 0, k * .5);
+    camera.lookAt(camera.position.x * .5, 1.55, 0);
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+} else {
+  // No WebGL: keep the name tags, park them over the footer.
+  document.getElementById('tagx').style.cssText = 'left:160px;top:1680px';
+  document.getElementById('tago').style.cssText = 'left:450px;top:1680px';
+}
+</script>
+</body>
+</html>

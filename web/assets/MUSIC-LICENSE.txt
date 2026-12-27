@@ -1,0 +1,17 @@
+nhac-nen-dan-tranh.mp3 — background music for the 5Row TikTok LIVE overlay
+
+Source: generated, not recorded and not sampled. tools/gen_bgm.py synthesises
+it from scratch (Karplus-Strong plucked strings in D-major pentatonic, a
+generated noise reverb impulse, ffmpeg for the convolution and mp3 encoding),
+with a fixed random seed, so running the script again gives the same track.
+No third-party music, samples or presets are used.
+
+Licence: CC0 1.0 Universal (public domain dedication),
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Format: 72.7 s seamless loop, stereo 44.1 kHz mp3 112 kbit/s, about -23 LUFS.
+
+Your own track: copy a licensed file into the agent's audio folder
+(audioDir, default <config dir>/audio, e.g. %AppData%\5row_tiktok_live\audio)
+and set "musicFile" to its file name in Settings. It is served from there
+without rebuilding the exe, and it never goes into this repository.

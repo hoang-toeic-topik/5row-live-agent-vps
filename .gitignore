@@ -1,0 +1,15 @@
+# build output (never commit binaries)
+/5row_tiktok_live
+/5row_tiktok_live.exe
+/5row-live-agent
+/5row-live-agent-linux-amd64
+/dist/
+*.exe
+*.test
+*.out
+# local secrets / runtime files
+.env
+.env.*
+*.secret
+*.dpapi
+tts-cache/

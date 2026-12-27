@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5Row TikTok Agent</title>
+<style>
+  :root { --bg:#f5f6f8; --panel:#fff; --text:#1b2030; --muted:#667; --line:#dde1e8; --ok:#16a34a; --down:#dc2626; --unk:#9aa3b2; --warn:#d97706; --btn:#2563eb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12151c; --panel:#1b2029; --text:#e8ebf2; --muted:#98a1b3; --line:#2c3341; --btn:#3b82f6; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:14px/1.45 "Segoe UI",system-ui,sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:2; }
+  header h1 { font-size:18px; margin:0; }
+  .badge { padding:2px 10px; border-radius:999px; font-weight:700; font-size:12px; background:var(--unk); color:#fff; }
+  .badge.real { background:var(--down); } .badge.simulator { background:var(--warn); } .badge.idle { background:var(--unk); }
+  main { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) 300px; gap:14px; padding:14px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+  section { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:14px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  label { display:block; font-size:12px; color:var(--muted); margin:8px 0 2px; }
+  input, select, textarea { width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--bg); color:var(--text); font:inherit; }
+  textarea { min-height:60px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row > * { flex:1; min-width:0; }
+  button { padding:7px 12px; border:0; border-radius:6px; background:var(--btn); color:#fff; font-weight:600; cursor:pointer; flex:none; }
+  button.sec { background:#5b6475; } button.danger { background:var(--down); } button.ok { background:var(--ok); }
+  button:disabled { opacity:.45; cursor:default; }
+  .btns { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:5px 4px; border-top:1px solid var(--line); vertical-align:top; }
+  td:first-child { width:120px; color:var(--muted); }
+  .dot { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--unk); margin-right:6px; }
+  .dot.ok { background:var(--ok); } .dot.down { background:var(--down); } .dot.unknown { background:var(--unk); }
+  pre { margin:0; white-space:pre-wrap; word-break:break-word; font:12px/1.4 ui-monospace,Consolas,monospace; max-height:360px; overflow:auto; }
+  .muted { color:var(--muted); } .err { color:var(--down); }
+  iframe { width:270px; height:480px; border:1px solid var(--line); border-radius:8px; background:#000; display:block; }
+  fieldset { border:1px solid var(--line); border-radius:8px; margin:8px 0; padding:6px 10px; }
+  legend { font-weight:700; font-size:12px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:0 10px; }
+  #msg { margin-left:auto; font-size:13px; }
+  .look button { background:#5b6475; } .look button.on { background:var(--ok); box-shadow:0 0 0 2px var(--text) inset; }
+</style>
+</head>
+<body>
+<header>
+  <h1>5Row TikTok LIVE Agent</h1><span id="mode" class="badge idle">idle</span><span class="muted" id="session"></span>
+  <span id="msg"></span>
+</header>
+<main>
+<div>
+  <section>
+    <h2>Connection</h2>
+    <label>5Row API base URL</label><input id="apiUrl" placeholder="https://api.5row.online">
+    <div id="apiOverride" class="muted" style="display:none">Using the built-in fake backend (-fake-backend); this field is ignored.</div>
+    <label>Agent token <span class="muted" id="tokenMask"></span></label><input id="token" type="password" autocomplete="off" placeholder="paste a new token to replace (never shown)">
+    <label>TikFinity WebSocket URL</label><input id="tikUrl" placeholder="ws://127.0.0.1:21213/">
+    <label><input id="simRemote" type="checkbox" style="width:auto"> Allow simulator on a remote backend (I use a <b>sandbox</b> token)</label>
+    <label>ElevenLabs API key <span class="muted" id="elMask"></span></label><input id="elKey" type="password" autocomplete="off" placeholder="optional; env ELEVENLABS_API_KEY wins">
+    <div class="btns"><button onclick="saveConn()">Save</button><button class="sec" onclick="testConn()">Test Connection</button></div>
+    <pre id="testOut" class="muted"></pre>
+    <div class="muted" id="secretStore"></div>
+  </section>
+  <section>
+    <h2>Controls</h2>
+    <div class="btns">
+      <button class="ok" id="bSimStart" onclick="post('/api/sim/start')">Start Simulator</button>
+      <button class="sec" id="bSimStop" onclick="post('/api/sim/stop')">Stop Simulator</button>
+      <button class="ok" id="bRealStart" onclick="post('/api/agent/start')">Start Agent (Real)</button>
+      <button class="sec" id="bRealStop" onclick="post('/api/agent/stop')">Stop Agent</button>
+    </div>
+    <div class="btns">
+      <button class="sec" onclick="window.open('/overlay','overlay')">Preview Overlay</button>
+      <button class="sec" onclick="post('/api/audio/test',{})">Test Audio</button>
+      <button class="sec" id="bMute" onclick="toggleMute()">Mute</button>
+      <button class="sec" id="bMusic" onclick="toggleMusic()">Nhạc nền</button>
+      <button class="sec" onclick="if(confirm('Reset session? Queue and scores are cleared.'))post('/api/session/reset')">Reset Session</button>
+      <button class="danger" onclick="post('/api/emergency-stop')">EMERGENCY STOP</button>
+    </div>
+  </section>
+  <section>
+    <h2>Bàn cờ (đổi ngay trong lúc live)</h2>
+    <div class="btns look" id="lookTheme">
+      <button data-v="neon" onclick="setLook('theme','neon')">Neon</button>
+      <button data-v="light" onclick="setLook('theme','light')">Sáng</button>
+      <button data-v="dark" onclick="setLook('theme','dark')">Tối</button>
+      <button data-v="oak" onclick="setLook('theme','oak')">Gỗ đậm</button>
+      <button data-v="maple" onclick="setLook('theme','maple')">Gỗ nhạt</button>
+    </div>
+    <div class="btns look" id="lookNum">
+      <button data-v="coords" onclick="setLook('numbering','coords')">Toạ độ A1</button>
+      <button data-v="cells" onclick="setLook('numbering','cells')">Số ô (1–285)</button>
+    </div>
+    <div class="btns look" id="lookCam">
+      <button data-k="camSlot" onclick="setLook('camSlot', !cfg.camSlot)">Khung camera góc phải</button>
+      <button data-k="camLive" onclick="setLook('camLive', !cfg.camLive)">Hiện webcam qua trình duyệt</button>
+    </div>
+    <div class="muted">Webcam tắt / không cho quyền → khung để trong suốt, đặt nguồn Camera của LIVE Studio nằm dưới overlay đúng góc đó.</div>
+  </section>
+  <section>
+    <h2>Simulator</h2>
+    <div class="row">
+      <div><label>User (uniqueId)</label><input id="sUser" value="sim_alice"></div>
+      <div><label>Event</label><select id="sEvent">
+        <option value="chat">chat (comment)</option><option value="like">like</option><option value="gift">gift</option>
+        <option value="share">share</option><option value="follow">follow</option><option value="member">member (join)</option></select></div>
+    </div>
+    <div class="row">
+      <div><label>Comment</label><input id="sComment" value="5row"></div>
+      <div><label>Likes</label><input id="sLikes" type="number" value="10"></div>
+    </div>
+    <div class="row">
+      <div><label>Gift name</label><input id="sGift" value="Rose"></div>
+      <div><label>Diamonds</label><input id="sDia" type="number" value="1"></div>
+      <div><label>Repeat</label><input id="sRep" type="number" value="1"></div>
+      <div><label>msgId (dup test)</label><input id="sMsg" placeholder="auto"></div>
+    </div>
+    <div class="btns">
+      <button onclick="simSend()">Send event</button>
+      <button class="sec" onclick="simQuick('5row')">5row</button>
+      <button class="ok" onclick="post('/api/sim/scenario',{action:'start'})">Run auto scenario</button>
+      <button class="sec" onclick="post('/api/sim/scenario',{action:'stop'})">Stop scenario</button>
+      <button class="sec" onclick="post('/api/sim/connection',{connected:false})">Sim disconnect</button>
+      <button class="sec" onclick="post('/api/sim/connection',{connected:true})">Sim reconnect</button>
+    </div>
+    <p class="muted">Frames use the TikFinity JSON shape and go through the same handler as real mode.
+      Auto scenario: 4 viewers join, 5row (plus a duplicate), likes/follow/share, a 5× gift streak and a duplicated gift frame,
+      match 1 with a wrong-turn move, an occupied cell and an outsider move, finish, TikFinity disconnect/reconnect, match 2.</p>
+  </section>
+</div>
+<div>
+  <section>
+    <h2>Status</h2>
+    <table id="status"></table>
+  </section>
+  <section>
+    <h2>Settings</h2>
+    <div id="settings"></div>
+    <div class="btns"><button onclick="saveSettings()">Save settings</button><button class="sec" onclick="loadConfig()">Reload</button></div>
+  </section>
+</div>
+<div>
+  <section>
+    <h2>Overlay preview</h2>
+    <iframe src="/overlay?preview=1" title="overlay preview"></iframe>
+    <p class="muted">Preview is muted and not counted as the live overlay. In LIVE Studio add <code>http://127.0.0.1:19190/overlay</code> (that copy plays the audio).</p>
+  </section>
+  <section>
+    <h2>Log</h2>
+    <pre id="log"></pre>
+  </section>
+</div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let cfg = null, st = null;
+function msg(t, bad) { const m = $('msg'); m.textContent = t; m.className = bad ? 'err' : 'muted'; clearTimeout(msg.t); msg.t = setTimeout(() => m.textContent = '', 6000); }
+async function call(method, url, body) {
+  const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json', 'X-5row': '1' }, body: body === undefined ? undefined : JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+async function post(url, body) { try { await call('POST', url, body ?? {}); msg('OK'); refresh(); } catch (e) { msg(e.message, true); } }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dot = s => `<span class="dot ${s}"></span>`;
+const ago = ms => ms ? Math.round((Date.now() - ms) / 1000) + 's ago' : 'never';
+
+function renderStatus(s) {
+  st = s;
+  $('mode').textContent = s.mode; $('mode').className = 'badge ' + s.mode;
+  $('session').textContent = s.session;
+  $('tokenMask').textContent = s.tokenSet ? '(saved ' + s.tokenMask + ')' : '(not set)';
+  $('elMask').textContent = s.elevenLabsKey ? '(set)' : '(not set)';
+  $('secretStore').textContent = 'Secret storage: ' + s.secretStore;
+  $('apiOverride').style.display = s.apiOverride ? 'block' : 'none';
+  $('bSimStart').disabled = s.mode !== 'idle'; $('bRealStart').disabled = s.mode !== 'idle';
+  $('bSimStop').disabled = s.mode !== 'simulator'; $('bRealStop').disabled = s.mode !== 'real';
+  $('bMute').textContent = s.audio.muted ? 'Unmute' : 'Mute';
+  const c = s.components, b = s.backend, t = s.tikfinity, a = s.audio, o = s.overlay, m = s.match;
+  const rows = [
+    ['5Row backend', dot(b.ok ? 'ok' : 'down') + (b.ok ? `ok · ${b.latencyMs} ms · heartbeat ${ago(b.lastHeartbeat)}` : esc(b.error || 'not connected')) + `<div class="muted">${esc(s.apiUrl)}</div>`],
+    ['TikFinity', dot(c.tikfinity) + (s.mode === 'real' ? (t.connected ? 'connected' : 'disconnected ' + esc(t.lastError || '')) : 'not in use (' + s.mode + ')') + `<div class="muted">${esc(t.url)}</div>`],
+    ['TikTok LIVE', dot(c.tiktokLive) + (c.tiktokLive === 'ok' ? 'live (reported by TikFinity)' : c.tiktokLive === 'down' ? 'stream ended' : 'unknown')],
+    ['Simulator', dot(s.simulator.running ? 'ok' : 'unknown') + (s.simulator.running ? 'running' + (s.simulator.scenario ? ' · scenario ' + s.simulator.scenario : '') + (s.simulator.connected ? '' : ' · <b>simulated disconnect</b>') : 'stopped')],
+    ['Overlay', dot(c.overlay) + `${o.clients} live client(s), ${o.audioClients} with audio, ${o.previews} preview(s)`],
+    ['Audio / TTS', dot(c.audio) + (a.muted ? '<b>MUTED</b> · ' : '') + `TTS ${esc(a.tts)}${a.ttsOk ? '' : ' (no engine: log only)'} · queue ${a.queue} · played ${a.played} · dropped ${a.dropped}` + (a.noListener ? ` · ${a.noListener} with no listener` : '') + (a.lastError ? `<div class="err">${esc(a.lastError)}</div>` : '')],
+    ['Queue', (s.queue || []).length ? s.queue.map((v, i) => (i + 1) + '. ' + esc(v.name)).join(', ') : '<span class="muted">empty</span>'],
+    ['Match', m ? `${esc(m.x.name)} (X) vs ${esc(m.o.name)} (O) · ${m.status} · ${m.moves.length} moves` + (m.status === 'PLAYING' ? ` · turn ${m.turn}` : ` · winner ${m.winner || '-'} ${esc(m.reason)}`) + (m.test ? ' · sandbox' : ' · <b>public</b>') : '<span class="muted">none</span>'],
+    ['Events', `received ${s.events.received} · sent ${s.events.accepted} · pending ${s.events.pending} · duplicates ${s.events.duplicates}` + (s.events.dropped ? ` · dropped ${s.events.dropped}` : '')],
+    ['Server settings', b.ok ? `enabled ${s.serverSettings.enabled} · turn ${s.serverSettings.turnSeconds}s · hold ${s.serverSettings.resultHoldSeconds}s · AI ${s.serverSettings.allowAI}` : '<span class="muted">unknown</span>'],
+    ['Last error', s.lastError ? `<span class="err">${esc(s.lastError)}</span> <span class="muted">${ago(s.lastErrorAt)}</span>` : '<span class="muted">none</span>'],
+  ];
+  $('status').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+}
+async function refresh() {
+  let s;
+  try { s = await call('GET', '/api/status'); } catch (e) { msg('agent not reachable: ' + e.message, true); return; }
+  try { renderStatus(s); } catch (e) { msg('status render error: ' + e.message, true); }
+  try { const l = await call('GET', '/api/logs'); const el = $('log'); const atEnd = el.scrollTop + el.clientHeight >= el.scrollHeight - 10;
+    el.textContent = l.lines.join('\n'); if (atEnd) el.scrollTop = el.scrollHeight; } catch (e) {}
+}
+
+// Settings: generic editor for everything except connection fields.
+const skip = new Set(['apiBaseUrl', 'tikfinityUrl', 'simulatorAllowRemote', 'boardTheme', 'boardNumbering', 'camSlot', 'camLive', 'music']);
+function markLook() {
+  if (!cfg) return;
+  for (const [box, v] of [['lookTheme', cfg.boardTheme], ['lookNum', cfg.boardNumbering]])
+    for (const b of $(box).querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === v);
+  for (const b of $('lookCam').querySelectorAll('button')) b.classList.toggle('on', !!cfg[b.dataset.k]);
+}
+async function setLook(key, v) {
+  try {
+    await call('POST', '/api/look', { [key]: v });
+    if (cfg) cfg[{ theme: 'boardTheme', numbering: 'boardNumbering' }[key] || key] = v;
+    markLook(); msg('Bàn cờ: ' + v);
+  } catch (e) { msg(e.message, true); }
+}
+function field(path, v) {
+  const id = 'f_' + path.join('.');
+  if (typeof v === 'boolean') return `<label><input type="checkbox" id="${id}" ${v ? 'checked' : ''} style="width:auto"> ${path.at(-1)}</label>`;
+  if (typeof v === 'number') return `<label>${path.at(-1)}</label><input type="number" step="any" id="${id}" value="${v}">`;
+  if (Array.isArray(v)) return `<label>${path.at(-1)} (comma separated)</label><input id="${id}" value="${esc(v.join(', '))}">`;
+  return `<label>${path.at(-1)}</label><input id="${id}" value="${esc(v)}">`;
+}
+function markMusic() { if (cfg) $('bMusic').textContent = 'Nhạc nền: ' + (cfg.music ? 'BẬT' : 'TẮT') + ' (' + cfg.musicVolume + '%)'; }
+async function toggleMusic() {
+  if (!cfg) return;
+  try { await call('POST', '/api/audio/music', { on: !cfg.music }); cfg.music = !cfg.music; markMusic(); msg('Nhạc nền ' + (cfg.music ? 'bật' : 'tắt')); }
+  catch (e) { msg(e.message, true); }
+}
+function renderSettings() {
+  markLook(); markMusic();
+  let h = '';
+  for (const [k, v] of Object.entries(cfg)) {
+    if (skip.has(k)) continue;
+    if (v && typeof v === 'object' && !Array.isArray(v)) {
+      h += `<fieldset><legend>${k}</legend><div class="${k === 'templates' ? '' : 'grid2'}">` + Object.entries(v).map(([k2, v2]) => field([k, k2], v2)).join('') + '</div></fieldset>';
+    } else h += field([k], v);
+  }
+  $('settings').innerHTML = h;
+}
+function readField(path, v) {
+  const el = $('f_' + path.join('.'));
+  if (!el) return v;
+  if (typeof v === 'boolean') return el.checked;
+  if (typeof v === 'number') return Number(el.value);
+  if (Array.isArray(v)) return el.value.split(',').map(s => s.trim()).filter(Boolean);
+  return el.value;
+}
+function collect() {
+  const out = structuredClone(cfg);
+  for (const [k, v] of Object.entries(cfg)) {
+    if (skip.has(k)) continue;
+    if (v && typeof v === 'object' && !Array.isArray(v)) for (const [k2, v2] of Object.entries(v)) out[k][k2] = readField([k, k2], v2);
+    else out[k] = readField([k], v);
+  }
+  return out;
+}
+async function loadConfig() {
+  cfg = await call('GET', '/api/config');
+  $('apiUrl').value = cfg.apiBaseUrl; $('tikUrl').value = cfg.tikfinityUrl; $('simRemote').checked = cfg.simulatorAllowRemote;
+  renderSettings();
+}
+async function saveSettings() {
+  try { cfg = await call('PUT', '/api/config', collect()); renderSettings(); msg('Settings saved'); } catch (e) { msg(e.message, true); }
+}
+async function saveConn() {
+  try {
+    const c = collect(); c.apiBaseUrl = $('apiUrl').value.trim(); c.tikfinityUrl = $('tikUrl').value.trim(); c.simulatorAllowRemote = $('simRemote').checked;
+    cfg = await call('PUT', '/api/config', c);
+    if ($('token').value.trim()) { await call('POST', '/api/token', { token: $('token').value.trim() }); $('token').value = ''; }
+    if ($('elKey').value.trim()) { await call('POST', '/api/elevenlabs-key', { key: $('elKey').value.trim() }); $('elKey').value = ''; }
+    msg('Connection saved (restart the agent mode to apply a new TikFinity URL)'); refresh();
+  } catch (e) { msg(e.message, true); }
+}
+async function testConn() {
+  $('testOut').textContent = 'testing…';
+  try { const r = await call('POST', '/api/test-connection');
+    $('testOut').textContent = `Backend: ${r.backend.ok ? 'OK (' + r.backend.latencyMs + ' ms)' : 'FAIL ' + (r.backend.error || '')}\nTikFinity: ${r.tikfinity.ok ? 'OK' : 'FAIL ' + r.tikfinity.error}`;
+  } catch (e) { $('testOut').textContent = e.message; }
+}
+function simData() {
+  const ev = $('sEvent').value, d = { uniqueId: $('sUser').value.trim() };
+  if ($('sMsg').value.trim()) d.msgId = $('sMsg').value.trim();
+  if (ev === 'chat') d.comment = $('sComment').value;
+  if (ev === 'like') d.likeCount = Number($('sLikes').value);
+  if (ev === 'gift') Object.assign(d, { giftName: $('sGift').value, diamondCount: Number($('sDia').value), repeatCount: Number($('sRep').value), giftType: 2, repeatEnd: true, giftId: 1 });
+  return { event: ev, data: d };
+}
+function simSend() { post('/api/sim/event', simData()); }
+function simQuick(text) { post('/api/sim/event', { event: 'chat', data: { uniqueId: $('sUser').value.trim(), comment: text } }); }
+function toggleMute() { post('/api/audio/mute', { muted: !(st && st.audio.muted) }); }
+
+loadConfig(); refresh(); setInterval(refresh, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+# Builds, tests and publishes the Windows release when a version tag is pushed
+# (git tag v0.2.0 && git push origin v0.2.0). Also runs build + tests on pull
+# requests and pushes to main, without publishing.
+#
+# No secrets: the release is created with the workflow's own GITHUB_TOKEN.
+# Actions are pinned to full commit SHAs (tag in the comment).
+name: release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Every push / PR: vet, test, build twice and compare (reproducible build).
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0 # git describe needs the tags
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: go.mod
+          cache: false # hermetic; the module has one small dependency
+      - name: Verify modules
+        run: go mod verify
+      - name: Vet and test
+        run: |
+          go vet ./...
+          GOOS=windows GOARCH=amd64 go vet ./...
+          go test ./...
+      - name: Build release package
+        run: ./build.sh --no-test
+      - name: Check reproducibility
+        run: |
+          cp dist/checksums.sha256 "$RUNNER_TEMP/first.sha256"
+          ./build.sh --no-test
+          diff "$RUNNER_TEMP/first.sha256" dist/checksums.sha256
+
+  # Tag v*: build again from the tag and attach the zip + checksums to a
+  # GitHub Release. The only job with write access.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Test and build
+        run: ./build.sh
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          cat dist/checksums.sha256
+          gh release create "$TAG" dist/*.zip dist/checksums.sha256 \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "5row-live-agent $TAG" \
+            --notes "Windows amd64 build of $TAG. Check the zip against checksums.sha256 before extracting; install.ps1 checks the exe again (see README)." \
+            --verify-tag
