@@ -13,7 +13,7 @@ while read -r sum size rel url; do
   case "$sum" in ''|'#'*) continue ;; esac
   case "$rel" in /*|*..*) echo "bad path in lock: $rel" >&2; exit 1 ;; esac
   dst="$PIPER_DIR/$rel"
-  if [ -f "$dst" ] && [ "$(stat -c %s "$dst")" = "$size" ] && echo "$sum  $dst" | sha256sum -c --status; then
+  if [ -f "$dst" ] && [ "$(stat -L -c %s "$dst")" = "$size" ] && echo "$sum  $dst" | sha256sum -c --status; then
     echo "ok    $rel"; continue
   fi
   mkdir -p "$(dirname "$dst")"
