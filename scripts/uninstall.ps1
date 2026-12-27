@@ -7,8 +7,12 @@
 
   1. Removes the "5Row Live Agent" Task Scheduler task and the Startup-folder
      shortcut, if install.ps1 created them.
-  2. Stops the agent if it runs from the install folder (only that exe path).
-  3. Deletes the install folder (%LOCALAPPDATA%\5RowLiveAgent or -InstallDir).
+  2. Stops the agent if it runs from the install folder (only that exe path),
+     and the bundled Piper python.exe (<InstallDir>\piper\python\python.exe).
+  3. Deletes the install folder (%LOCALAPPDATA%\5RowLiveAgent or -InstallDir),
+     including Piper if install.ps1 -WithPiper put it there. piperPath /
+     piperModel in config.json then point to nothing and the agent reads
+     names with the Windows voice again.
   4. ASKS before deleting the data folder %APPDATA%\5row_tiktok_live
      (config.json, the DPAPI-encrypted agent token and ElevenLabs key,
      tts-cache, audio clips). -RemoveData deletes it without asking,
@@ -60,13 +64,25 @@ Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($ExeName)) -ErrorActio
     Stop-Process -Id $_.Id
     $_.WaitForExit(5000) | Out-Null
   }
+$piperPy = Join-Path $InstallDir 'piper\python\python.exe'
+Get-Process -Name 'python' -ErrorAction SilentlyContinue |
+  Where-Object { $_.Path -and ($_.Path -ieq $piperPy) } |
+  ForEach-Object {
+    Say "stopping Piper (pid $($_.Id))"
+    Stop-Process -Id $_.Id
+    $_.WaitForExit(5000) | Out-Null
+  }
 
 # --- 3. program files -------------------------------------------------------------------
 if (Test-Path -LiteralPath $InstallDir) {
   if (-not (Test-Path -LiteralPath $dstExe)) {
     Say "$InstallDir has no $ExeName; not deleting it (wrong -InstallDir?)"
   } else {
-    Remove-Item -LiteralPath $InstallDir -Recurse -Force
+    # Remove-Item -Recurse can fail once on a big tree (Piper): retry.
+    for ($i = 0; $i -lt 3 -and (Test-Path -LiteralPath $InstallDir); $i++) {
+      try { Remove-Item -LiteralPath $InstallDir -Recurse -Force } catch { Start-Sleep -Seconds 2 }
+    }
+    if (Test-Path -LiteralPath $InstallDir) { throw "could not delete $InstallDir (a file in it is in use?)" }
     Say "removed $InstallDir"
   }
 } else {
@@ -80,7 +96,7 @@ if (Test-Path -LiteralPath $ConfigDir) {
   elseif (-not $KeepData) {
     Write-Host ""
     Write-Host "Data folder: $ConfigDir"
-    Write-Host "  config.json, agent_token.dpapi, elevenlabs_api_key.dpapi, tts-cache, audio"
+    Write-Host "  config.json (+ config.json.before-piper), agent_token.dpapi, elevenlabs_api_key.dpapi, tts-cache, audio"
     $ans = Read-Host "Delete it too? [y/N]"
     $delete = ($ans -match '^(y|yes|c|co)$')
   }

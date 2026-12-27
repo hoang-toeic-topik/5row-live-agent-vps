@@ -68,8 +68,10 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
-      - name: Test and build
-        run: ./build.sh
+      - name: Fetch pinned Piper inputs (PyPI, python.org, Hugging Face; sha256 from tools/piper-lock.txt)
+        run: PIPER_DIR="$RUNNER_TEMP/piper-vi" tools/fetch_piper.sh
+      - name: Test and build (+ Piper zip)
+        run: PIPER_DIR="$RUNNER_TEMP/piper-vi" ./build.sh --with-piper
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -79,5 +81,5 @@ jobs:
           gh release create "$TAG" dist/*.zip dist/checksums.sha256 \
             --repo "$GITHUB_REPOSITORY" \
             --title "5row-live-agent $TAG" \
-            --notes "Windows amd64 build of $TAG. Check the zip against checksums.sha256 before extracting; install.ps1 checks the exe again (see README)." \
+            --notes "Windows amd64 build of $TAG. Check the zip against checksums.sha256 before extracting; install.ps1 checks the exe again (see README). The -piper.zip adds the offline Piper voice for viewer names (install.ps1 -WithPiper; GPL-3.0 piper-tts, CC BY 4.0 voice, see THIRD-PARTY-piper-NOTICE.txt)." \
             --verify-tag

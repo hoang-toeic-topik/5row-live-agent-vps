@@ -13,3 +13,12 @@
 *.secret
 *.dpapi
 tts-cache/
+# Piper bundle inputs (tools/piper-lock.txt; fetched into ../piper-vi, never committed)
+*.whl
+*.onnx
+*.onnx.json
+*.tar.gz
+*.zip
+/piper/
+/piper-vi/
+__pycache__/
