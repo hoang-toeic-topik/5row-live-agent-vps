@@ -201,6 +201,10 @@ func (a *App) tryStart(ctx context.Context) {
 		a.mu.Lock()
 		a.soloSince = time.Time{}
 		a.mu.Unlock()
+		if n == 0 {
+			// Nobody in line: never start an AI or bot game; just invite viewers.
+			a.idleInvite(now)
+		}
 		a.publishWaiting()
 		return
 	}
@@ -347,7 +351,15 @@ func (a *App) announce(old, v *api.View) {
 		}
 		a.toast("start", fmt.Sprintf("Trận mới: %s (X) vs %s (O)%s", v.X.Name, v.O.Name, label))
 		a.Audio.Enqueue(audio.Item{Clip: c.AudioClips["start"], Priority: audio.PrioHigh}, 0)
-		a.Audio.Enqueue(audio.Item{Text: audio.Fill(c.Templates.MatchStart, map[string]string{"x": say(v.X), "o": say(v.O)}), Priority: audio.PrioHigh}, 0)
+		line := audio.Fill(c.Templates.MatchStart, map[string]string{"x": say(v.X), "o": say(v.O)})
+		if (v.O.AI || v.X.AI) && c.Templates.VsAI != "" {
+			human := v.X
+			if v.X.AI {
+				human = v.O
+			}
+			line = audio.Fill(c.Templates.VsAI, map[string]string{"username": say(human)})
+		}
+		a.speak(audio.Item{Text: line, Priority: audio.PrioHigh}, 0)
 	}
 	if !isNew && len(v.Moves) > len(old.Moves) && len(v.Moves) > 0 {
 		last := v.Moves[len(v.Moves)-1]
@@ -441,7 +453,8 @@ func (a *App) promo() {
 		return
 	}
 	a.mu.Lock()
-	if a.mode == ModeIdle || time.Since(a.lastPromo) < time.Duration(c.PromoEverySec)*time.Second {
+	// only during a match: with no match the idle invite (or the vs-AI wait) speaks
+	if a.mode == ModeIdle || a.match == nil || time.Since(a.lastPromo) < time.Duration(c.PromoEverySec)*time.Second {
 		a.mu.Unlock()
 		return
 	}

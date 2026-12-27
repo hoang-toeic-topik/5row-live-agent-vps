@@ -38,6 +38,7 @@ type leaderState struct {
 	lastPraise  time.Time
 	praise      *Praise
 	lastSig     string
+	lastIdle    time.Time // last idle invitation line
 	lastPublish time.Time
 }
 
@@ -181,11 +182,30 @@ func (a *App) readyUp(v game.Viewer, say string) {
 		a.toast("info", fmt.Sprintf("%s đã sẵn sàng · hạng %d", v.Name, rank))
 		return
 	}
-	c := a.cfg.Get()
+	// 5row is optional (rank #1 plays next either way); it only skips the
+	// invite wait, so it gets a toast but no spoken line.
 	a.toast("queue", fmt.Sprintf("%s sẵn sàng · hạng %d", v.Name, rank))
-	a.speak(audio.Item{Text: audio.Fill(c.Templates.Queued, map[string]string{"username": say, "pos": fmt.Sprint(rank)}), Priority: audio.PrioLow, Key: "queued"}, 3*time.Second)
 	a.Logf("board: %s ready at #%d", v.ID, rank)
 	a.publishState()
+}
+
+// idleInvite: with no match and nobody in line, invite viewers aloud at most
+// every IdleInviteEverySec (the audio queue keeps it from overlapping).
+func (a *App) idleInvite(now time.Time) {
+	c := a.cfg.Get()
+	every := time.Duration(c.IdleInviteEverySec) * time.Second
+	if every <= 0 || c.Templates.IdleInvite == "" {
+		return
+	}
+	a.mu.Lock()
+	if a.mode == ModeIdle || (!a.lb.lastIdle.IsZero() && now.Sub(a.lb.lastIdle) < every) {
+		a.mu.Unlock()
+		return
+	}
+	a.lb.lastIdle = now
+	a.mu.Unlock()
+	a.speak(audio.Item{Text: c.Templates.IdleInvite, Priority: audio.PrioLow, Key: "idleinvite"}, 0)
+	a.Logf("board: nobody in line, idle invitation")
 }
 
 // noteThanks queues a like/share for the next thanks batch unless this viewer

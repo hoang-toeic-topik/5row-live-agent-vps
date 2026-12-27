@@ -392,14 +392,14 @@
     if (playing) {
       const who = m.turn === 'x' ? m.x : m.o;
       q = who.ai ? `🤖 <b>${esc(who.name)}</b> đang suy nghĩ…` : `👉 Tới lượt <b>${esc(who.name)}</b> · ${howTo}`;
-    } else q = `⏳ Hàng chờ: <b>${ql}</b> · Comment <b>5row</b> để lên sàn`;
+    } else q = s.invite ? `📣 Mời <b>${esc(s.invite.name)}</b> vào trận · comment bất kỳ để nhận lượt` : `⏳ Thả tim, chia sẻ để lên <b>hạng 1</b> và đánh ván tiếp theo`;
     if (qn.length) q += ` · Tiếp theo: <b>${esc(qn[0])}</b>`;
     $('qbar').innerHTML = q;
 
     // footer panels (layout of the popular caro lives: rules · top players · gift board)
     const P = s.points || {};
     const rules = [['❤️', 'Thả tim', P.like && `+${P.like} điểm`], ['🌹', 'Hoa hồng', P.giftPerDia && `+${P.giftPerDia} điểm`],
-      ['↗️', 'Chia sẻ', P.share && `+${P.share} điểm`], ['➕', 'Follow', P.follow && `+${P.follow} điểm`], ['💬', '5row', 'Lên sàn']]
+      ['↗️', 'Chia sẻ', P.share && `+${P.share} điểm`], ['➕', 'Follow', P.follow && `+${P.follow} điểm`], ['🏆', 'Hạng 1', 'Ván sau']]
       .filter(r => r[2]).slice(-5);
     $('rules').innerHTML = rules.map(r => `<div class="r"><span class="k">${r[0]}</span><span class="n">${r[1]}</span><span class="arrow">→ ${r[2]}</span></div>`).join('');
     const hue = n => { let h = 0; for (const ch of String(n)) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
@@ -410,13 +410,14 @@
       || '<div class="empty">Thắng 1 ván<br>để lên bảng cao thủ!</div>';
     $('toprows').innerHTML = (s.top || []).slice(0, 5).map((r, i) =>
       `<div class="r"><span class="k">${medal(i)}</span>${av(r.name)}<span class="n">${esc(r.name)}</span><span class="wv">${fmt(r.points)}</span></div>`).join('')
-      || '<div class="empty">Điểm cao nhất + comment<br><b style="color:var(--gold)">ss</b> được ưu tiên lên sàn</div>';
+      || '<div class="empty">Thả tim, chia sẻ để lên<br><b style="color:var(--gold)">hạng 1</b> và đánh ván tiếp theo</div>';
 
     // "Bảng xếp hạng vào trận tiếp theo": state.leaderboard [{rank, name, points, likes, shares, rising}],
     // state.thanks [{name, kind: like|share}] (who just liked / shared). Both optional.
     const lb = Array.isArray(s.leaderboard) ? s.leaderboard : [];
     const th = Array.isArray(s.thanks) ? s.thanks.filter(t => t && t.name) : [];
     const just = new Map(th.map(t => [String(t.name), t.kind === 'share' ? 'share' : 'like']));
+    for (const r of lb) if (r && r.just && !just.has(String(r.name))) just.set(String(r.name), r.just === 'share' ? 'share' : 'like');
     const lbHtml = lb.slice(0, 5).map((r, i) => {
       const rank = Number(r.rank) || i + 1, nm = String(r.name ?? '');
       const j = just.get(nm);
@@ -429,53 +430,20 @@
     const likers = th.filter(t => t.kind !== 'share').map(t => esc(t.name)), sharers = th.filter(t => t.kind === 'share').map(t => esc(t.name));
     const thHtml = [likers.length ? `${likers.slice(0, 3).join(', ')} đã thả tim` : '', sharers.length ? `${sharers.slice(0, 3).join(', ')} đã chia sẻ` : '']
       .filter(Boolean).join(' · ');
-    const lbKey = lbHtml + '|' + thHtml;
-    if (lbKey !== lbRendered) { lbRendered = lbKey; $('lbrows').innerHTML = lbHtml; $('thanks').innerHTML = thHtml ? '💖 Cảm ơn ' + thHtml : ''; }
+    // the line under the board: calling #1 in > rank-up praise > thanks
+    const foot = s.invite ? `📣 Mời <b>${esc(s.invite.name)}</b> vào trận — comment bất kỳ`
+      : s.praise ? `⬆ <b>${esc(s.praise.name)}</b> vừa lên hạng ${Number(s.praise.rank) || ''}!`
+      : thHtml ? '💖 Cảm ơn ' + thHtml : '';
+    const lbKey = lbHtml + '|' + foot;
+    if (lbKey !== lbRendered) { lbRendered = lbKey; $('lbrows').innerHTML = lbHtml; $('thanks').innerHTML = foot; }
 
-    const tk = [`Comment <i>5row</i> để đăng ký lên sàn đấu`, `<i>5 quân</i> liên tiếp là thắng`, cellsMode ? `Đến lượt thì comment số ô, ví dụ <i>142</i>` : `Đến lượt thì comment toạ độ, ví dụ <i>H8</i> hoặc <i>8 10</i>`, `Điểm cao nhất + comment <i>5row</i> được ưu tiên lên sàn`,
+    const tk = [`Ai xếp <i>hạng 1</i> sẽ được đánh ván tiếp theo`, `<i>5 quân</i> liên tiếp là thắng`, cellsMode ? `Đến lượt thì comment số ô, ví dụ <i>142</i>` : `Đến lượt thì comment toạ độ, ví dụ <i>H8</i> hoặc <i>8 10</i>`, `Thả tim, chia sẻ, tặng quà để lên <i>hạng 1</i>`,
       `Hết giờ là thua`, `Chơi miễn phí tại <i>5row.online</i>`, P.like ? `Thả tim <i>+${P.like}</i> điểm` : '', P.share ? `Chia sẻ <i>+${P.share}</i> điểm` : '']
       .filter(Boolean).map(t => `<span>✦ ${t}</span>`).join('');
     if (tk !== tickerKey) { tickerKey = tk; $('tickertext').innerHTML = tk; }
 
     if (window.__players) window.__players.update(m);
-    renderNextBoard(s);
     tickClock();
-  }
-
-  // "Bảng xếp hạng vào trận tiếp theo": fills #next-board when the layout has
-  // one (s.leaderboard / s.thanks / s.invite / s.praise from the agent).
-  // Self-contained: its CSS is scoped to #next-board and injected once.
-  function renderNextBoard(s) {
-    const box = document.getElementById('next-board'); if (!box) return;
-    if (!document.getElementById('nb-css')) {
-      const st = document.createElement('style'); st.id = 'nb-css';
-      st.textContent = `#next-board{display:flex;flex-direction:column;gap:6px;font-weight:800;color:#fff}
-#next-board h3{margin:0 0 4px;font-size:24px;text-align:center;color:var(--gold,#ffd34d)}
-#next-board .nb-r{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:8px;padding:4px 10px;border-radius:12px;background:rgba(0,0,0,.32);font-size:23px;transition:background .4s}
-#next-board .nb-r.first{background:rgba(255,190,40,.35);box-shadow:0 0 0 2px var(--gold,#ffd34d) inset}
-#next-board .nb-r.just{background:rgba(255,80,120,.38)} #next-board .nb-r.rise .nb-k::after{content:" ▲";color:#6f6;font-size:16px}
-#next-board .nb-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #next-board .nb-p{font-variant-numeric:tabular-nums}
-#next-board .nb-s{font-size:17px;opacity:.8;font-weight:700} #next-board .nb-e{text-align:center;font-size:22px;opacity:.85;padding:10px}
-#next-board .nb-t{font-size:20px;text-align:center;color:#ffb3c7;min-height:26px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}`;
-      document.head.appendChild(st);
-    }
-    const rows = (s.leaderboard || []).map(r => {
-      const cls = ['nb-r', r.rank === 1 ? 'first' : '', r.just ? 'just' : '', r.rising ? 'rise' : ''].join(' ');
-      const tag = r.invited ? ' 📣' : r.just === 'share' ? ' ↗️' : r.just === 'like' ? ' ❤️' : '';
-      return `<div class="${cls}"><span class="nb-k">${r.rank === 1 ? '👑' : r.rank}</span>` +
-        `<span class="nb-n">${esc(r.name)}${tag}<div class="nb-s">❤️ ${fmt(r.likes)} · ↗️ ${fmt(r.shares)}</div></span>` +
-        `<span class="nb-p">${fmt(r.points)}</span></div>`;
-    }).join('') || '<div class="nb-e">Thả tim, chia sẻ để lên hạng 1<br>và vào trận tiếp theo!</div>';
-    let foot = '';
-    if (s.invite) foot = `📣 Mời <b>${esc(s.invite.name)}</b> vào trận — comment bất kỳ`;
-    else if (s.praise) foot = `⬆ <b>${esc(s.praise.name)}</b> vừa lên hạng ${s.praise.rank}!`;
-    else if (s.thanks && s.thanks.length) {
-      const n = s.thanks.slice(0, 3).map(t => esc(t.name)).join(', ');
-      const more = s.thanks.length - 3 + (s.thanksMore || 0);
-      foot = `Cảm ơn ${n}${more > 0 ? ` và ${more} bạn khác` : ''} ${s.thanks.some(t => t.kind === 'share') ? '❤️↗️' : '❤️'}`;
-    }
-    const html = `<h3>🏆 BẢNG XẾP HẠNG VÀO TRẬN TIẾP THEO</h3>${rows}<div class="nb-t">${foot}</div>`;
-    if (box.dataset.html !== html) { box.dataset.html = html; box.innerHTML = html; }
   }
 
   function tickClock() {

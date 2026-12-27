@@ -38,6 +38,8 @@ type Templates struct {
 	Invite      string `json:"invite"`      // calling #1 into the next match: {username}, {seconds}
 	RankUp      string `json:"rankUp"`      // {username}, {rank}
 	RankUpFirst string `json:"rankUpFirst"` // {username} climbed to #1
+	VsAI        string `json:"vsAI"`        // match start vs the AI after the wait: {username}
+	IdleInvite  string `json:"idleInvite"`  // nobody in line: every IdleInviteEverySec
 }
 
 type Config struct {
@@ -115,6 +117,9 @@ type Config struct {
 	ThanksSpeakCooldownSec  int `json:"thanksSpeakCooldownSec"`
 	// RankPraiseEverySec: at most this often, praise who just climbed (0 = off).
 	RankPraiseEverySec int `json:"rankPraiseEverySec"`
+	// IdleInviteEverySec: with no match and nobody in line (no AI or bot
+	// game is started then), the IdleInvite line plays this often (0 = off).
+	IdleInviteEverySec int `json:"idleInviteEverySec"`
 }
 
 // BoardThemes are the overlay's board looks, BoardNumberings its two numberings.
@@ -138,10 +143,10 @@ func Default() Config {
 		TikFinityURL: "ws://127.0.0.1:21213/",
 		Points:       Points{Like: 1, GiftPerDia: 10, Share: 5, Follow: 5, Comment: 1, Join: 0},
 		Templates: Templates{
-			Welcome:     "Chào mừng {username}! Comment 5row để vào chơi nhé.",
+			Welcome:     "Chào mừng {username}! Thả tim, chia sẻ để lên hạng 1 và đánh ván tiếp theo nhé.",
 			ThankGift:   "Cảm ơn {username} đã tặng {gift}!",
 			ThankShare:  "Cảm ơn {username} đã chia sẻ live!",
-			Queued:      "{username} đã vào hàng chờ, vị trí {pos}.",
+			Queued:      "{username} đang xếp hạng {pos}.",
 			MatchStart:  "Trận mới: {x} cầm X, {o} cầm O. {x} đi trước!",
 			YourTurn:    "{prev} đã đánh {cell}. Mời bạn {username} đánh nước tiếp theo!",
 			Win:         "Chúc mừng {username} đã chiến thắng!",
@@ -153,6 +158,8 @@ func Default() Config {
 			Invite:      "Mời {username} vào trận tiếp theo! Comment bất kỳ trong {seconds} giây để nhận lượt nhé.",
 			RankUp:      "{username} vừa lên hạng {rank}, cố lên!",
 			RankUpFirst: "{username} vừa lên hạng 1, trận tiếp theo là của bạn!",
+			VsAI:        "Chưa có đối thủ nên {username} sẽ đấu với máy nhé. Cố lên!",
+			IdleInvite:  "Mời mọi người vào chơi! Thả tim, chia sẻ để lên hạng 1, ai xếp hạng 1 sẽ được đánh ván tiếp theo.",
 		},
 		PresenceMinutes:         5,
 		InviteSeconds:           20,
@@ -162,11 +169,12 @@ func Default() Config {
 		ThanksViewerCooldownSec: 30,
 		ThanksSpeakCooldownSec:  45,
 		RankPraiseEverySec:      75,
+		IdleInviteEverySec:      60,
 		PromoEverySec:           60,
 		TurnSecondsDisplay:      60,
 		QueueLimit:              30,
 		AllowAI:                 true,
-		AIWaitSeconds:           45,
+		AIWaitSeconds:           60,
 		WelcomeCooldownSec:      8,
 		ThankCooldownSec:        10,
 		AudioGapMs:              300,
@@ -275,8 +283,8 @@ func (c Config) Sanitised() Config {
 	clamp(&c.QueueLimit, 2, 500)
 	clamp(&c.TurnSecondsDisplay, 5, 600)
 	clamp(&c.AIWaitSeconds, 0, 600)
-	if c.AIWaitSeconds == 20 { // old default: give a second human more time
-		c.AIWaitSeconds = 45
+	if c.AIWaitSeconds == 20 || c.AIWaitSeconds == 45 { // old defaults: wait a full minute for a second human
+		c.AIWaitSeconds = 60
 	}
 	clamp(&c.WelcomeCooldownSec, 0, 3600)
 	clamp(&c.ThankCooldownSec, 0, 3600)
@@ -301,7 +309,11 @@ func (c Config) Sanitised() Config {
 	case "Comment 5row để vào chơi!", "Comment ss để vào chơi!":
 		c.Templates.Waiting = Default().Templates.Waiting
 	}
-	if c.Templates.Queued == "{username} đã vào hàng chờ, vị trí {pos}." { // old default: {pos} is now the rank
+	switch c.Templates.Welcome { // old defaults: joining is by rank, not a 5row comment
+	case "Chào mừng {username}! Comment 5row để vào chơi nhé.", "Chào mừng {username}! Comment play hoặc ss để vào chơi nhé.":
+		c.Templates.Welcome = Default().Templates.Welcome
+	}
+	if c.Templates.Queued == "{username} đã vào hàng chờ, vị trí {pos}." || c.Templates.Queued == "{username} đã sẵn sàng, đang xếp hạng {pos}." { // old default: {pos} is now the rank
 		c.Templates.Queued = Default().Templates.Queued
 	}
 	if c.Templates.Promo == "Ai thả tim, chia sẻ, tặng quà nhiều nhất sẽ xếp hạng 1 và được vào trận tiếp theo. Nhớ comment 5row nhé!" {
@@ -315,6 +327,10 @@ func (c Config) Sanitised() Config {
 	clamp(&c.ThanksSpeakCooldownSec, 0, 3600)
 	if c.ThanksSpeakCooldownSec > 0 && c.ThanksSpeakCooldownSec < 30 {
 		c.ThanksSpeakCooldownSec = 30 // spoken thanks stay rare
+	}
+	clamp(&c.IdleInviteEverySec, 0, 3600)
+	if c.IdleInviteEverySec > 0 && c.IdleInviteEverySec < 30 {
+		c.IdleInviteEverySec = 30
 	}
 	clamp(&c.RankPraiseEverySec, 0, 3600)
 	if c.RankPraiseEverySec > 0 && c.RankPraiseEverySec < 30 {

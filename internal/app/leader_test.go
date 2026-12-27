@@ -323,3 +323,64 @@ func TestChampionFacesNumberOneWithoutInvite(t *testing.T) {
 		return m != nil && m.X.ID == "tt:x1" && m.O.ID == "tt:king"
 	})
 }
+
+func startBoardAppSpoken(t *testing.T, edit func(*config.Config)) (*App, *fakeClock, *spoken) {
+	t.Helper()
+	sp := &spoken{}
+	clk := &fakeClock{t: time.Now()}
+	a, _, _ := newTestAppWith(t, func(a *App) {
+		a.clock, a.onSpeak = clk.Now, sp.add
+		c := a.cfg.Get()
+		c.RankPraiseEverySec, c.ThanksSpeakCooldownSec = 0, 0
+		if edit != nil {
+			edit(&c)
+		}
+		a.cfg.Set(c)
+	})
+	waitUntil(t, 5*time.Second, "heartbeat", func() bool { return a.Status().Backend["ok"] == true })
+	if err := a.Start(ModeSimulator); err != nil {
+		t.Fatal(err)
+	}
+	return a, clk, sp
+}
+
+func TestLonePlayerWaits60sThenPlaysAI(t *testing.T) {
+	if d := config.Default().AIWaitSeconds; d != 60 {
+		t.Fatalf("default AI wait %d, want 60", d)
+	}
+	a, clk, sp := startBoardAppSpoken(t, func(c *config.Config) { c.AIWaitSeconds, c.InviteSeconds = 60, 0 })
+	a.Sim.Send("like", map[string]any{"uniqueId": "solo", "likeCount": 3})
+	waitUntil(t, 3*time.Second, "solo on the board", func() bool { return len(a.overlayState().Leaderboard) == 1 })
+	time.Sleep(400 * time.Millisecond) // a few ticks: the wait starts
+	clk.Add(59 * time.Second)
+	time.Sleep(400 * time.Millisecond)
+	if m := a.Status().Match; m != nil {
+		t.Fatalf("AI match before 60 s: %+v", m)
+	}
+	clk.Add(2 * time.Second)
+	waitUntil(t, 5*time.Second, "vs-AI after 60 s", func() bool {
+		m := a.Status().Match
+		return m != nil && m.X.ID == "tt:solo" && m.O.AI
+	})
+	waitUntil(t, 2*time.Second, "vs-AI line", func() bool {
+		l := sp.with("đấu với máy")
+		return len(l) == 1 && l[0] == "Chưa có đối thủ nên solo sẽ đấu với máy nhé. Cố lên!"
+	})
+}
+
+func TestIdleInviteCooldownAndNoAIWhenEmpty(t *testing.T) {
+	a, clk, sp := startBoardAppSpoken(t, func(c *config.Config) { c.IdleInviteEverySec, c.AIWaitSeconds = 60, 0 })
+	invites := func() int { return len(sp.with("Mời mọi người")) }
+	waitUntil(t, 3*time.Second, "first idle invite", func() bool { return invites() == 1 })
+	time.Sleep(400 * time.Millisecond)
+	clk.Add(30 * time.Second)
+	time.Sleep(400 * time.Millisecond)
+	if n := invites(); n != 1 {
+		t.Fatalf("idle invite within its 60 s cooldown: %d", n)
+	}
+	clk.Add(31 * time.Second)
+	waitUntil(t, 3*time.Second, "second idle invite", func() bool { return invites() == 2 })
+	if m := a.Status().Match; m != nil {
+		t.Fatalf("nobody in line must not start any game (AI wait 0): %+v", m)
+	}
+}

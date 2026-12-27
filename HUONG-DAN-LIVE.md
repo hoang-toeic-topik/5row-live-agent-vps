@@ -60,7 +60,7 @@ pause
 
 | Hiện tượng | Cách xử lý |
 |---|---|
-| Comment `5row` không có phản ứng | Xem TikFinity đã nhập @handle và đang live chưa. Bấm đúp lại `CHAY-5ROW`. |
+| Thả tim / comment không có phản ứng (bảng xếp hạng không đổi) | Xem TikFinity đã nhập @handle và đang live chưa. Bấm đúp lại `CHAY-5ROW`. |
 | Overlay báo mất kết nối / bàn cờ đứng | Đóng cửa sổ 5Row Overlay, bấm đúp lại `CHAY-5ROW`. |
 | Không có tiếng | Kiểm tra loa trong LIVE Studio; bấm dòng vàng "bật âm thanh" trên overlay; âm lượng Windows không tắt. |
 | Hình trên live bị trắng | Làm lại phần "khung bị trắng/đen" ở Bước 3. |

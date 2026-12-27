@@ -82,8 +82,8 @@ camera in the bottom-right slot. On a VPS without one, the slot stays see-throug
    - If the overlay shows a yellow "Bấm vào đây để bật âm thanh" bar, the browser blocked autoplay.
      Click it once.
 8. **Go live**: operator UI → Stop Simulator → Reset Session → **Start Agent (Real)** with the
-   production token, then **Go LIVE** in LIVE Studio. Check from a phone: comment `5row` to join and a
-   cell like `H8` to play.
+   production token, then **Go LIVE** in LIVE Studio. Check from a phone: like/share to reach #1 on the
+   leaderboard, comment anything when called, then a cell like `H8` to play.
 9. **Autostart check**: sign out and back in (or reboot with auto-logon). The agent starts about 30 s
    after logon with `-no-browser`. Open `http://127.0.0.1:19190/` to confirm. TikFinity and LIVE Studio
    have their own autostart settings.
@@ -185,12 +185,24 @@ curl -s -XPOST -H 'X-5row: 1' -d '{"action":"start"}' 127.0.0.1:19190/api/sim/sc
 
 ## Game flow
 
-- A viewer joins by commenting `5row` (also `!play`, `!chơi`, `ss`, `join`, `tham gia`). The queue
-  refuses duplicates and anyone already seated, and has a limit (`queueLimit`). Among queued viewers,
-  the one with the most interaction points this session plays next.
-- **Winner stays**: a human winner keeps the seat; the next challenger from the queue moves first.
-- With 1 viewer queued and AI allowed (locally and by the server), the agent waits `aiWaitSeconds`,
-  then starts a match against **5Row AI**, labelled in the overlay. No fake TikTok players are made.
+- **Rank #1 plays next.** The leaderboard ("Bảng xếp hạng vào trận tiếp theo", overlay state
+  `leaderboard`) ranks the viewers who are *present* by the points they earned since they last
+  played (likes, shares, gifts, follows, comments; table `points`). TikTok sends no reliable "left"
+  event, so a viewer is present while their last interaction is younger than `presenceMinutes`
+  (default 5); stale viewers drop off and come back with their points on their next interaction.
+- No join command is needed. #1 is called by voice and on the overlay (`invite`) and has
+  `inviteSeconds` (default 20) to comment anything; otherwise they are hidden until they comment
+  again and the next one is called. `5row` (`!play`, `ss`, …) is optional: it only marks the viewer
+  as ready, so they skip that wait. Entering a match spends the points (`boardResetOnPlay`).
+- **Winner stays**: a human winner keeps the seat; the #1 challenger moves first.
+- With one human ready and AI allowed (locally and by the server), the agent waits `aiWaitSeconds`
+  (default 60) for a second human, then starts a labelled match against **5Row AI** and says
+  `templates.vsAI`. With nobody at all no game is started (never AI vs AI); `templates.idleInvite`
+  plays every `idleInviteEverySec` (default 60).
+- Like/share thanks are batched: one on-screen batch (`thanks`) at most every `thanksBatchSec` (5),
+  each viewer at most once per `thanksViewerCooldownSec` (30) per kind, one spoken line at most every
+  `thanksSpeakCooldownSec` (45, 0 = never). Every `rankPraiseEverySec` (75) the latest climber is
+  praised (`templates.rankUp` / `rankUpFirst`, overlay `praise`).
 - A comment that is only a cell (`H8`, `h 8`, `K-10`, `111` = A11, `8 10` = H10) from one of the two
   seated players is sent as a move. The backend checks turn and cell. Cells from spectators are never
   sent.
