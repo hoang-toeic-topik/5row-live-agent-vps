@@ -38,7 +38,7 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VP = os.path.join(ROOT, "voicepack")
-DEFAULT_ENV = "/home/hello/project/gomoku/.env.elevenlabs"
+DEFAULT_ENV = os.environ.get("ELEVENLABS_ENV_FILE", ".env.elevenlabs")
 KEYS = ("ELEVENLABS_API_KEY", "ELEVENLABS_VOICE_ID_NAM", "ELEVENLABS_VOICE_ID_NU", "ELEVENLABS_MODEL_ID")
 VOICES = ("nam", "nu")
 DEFAULT_MODEL = "eleven_multilingual_v2"
