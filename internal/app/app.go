@@ -186,17 +186,32 @@ func (a *App) audioSettings(c config.Config) audio.Settings {
 // applyVoice (re)loads the voice pack and the Piper name voice from config;
 // called at start and whenever the config is saved.
 func (a *App) applyVoice(c config.Config) {
-	bin, model := c.PiperPath, c.PiperModel
+	bin, args, model := c.PiperPath, c.PiperArgs, c.PiperModel
 	if bin == "" || model == "" {
-		fb, fm := audio.FindPiper(filepath.Join(c.AudioDir, "piper"))
-		if bin == "" {
-			bin = fb
+		dirs := []string{filepath.Join(c.AudioDir, "piper")}
+		if exe, err := os.Executable(); err == nil {
+			dirs = append(dirs, filepath.Join(filepath.Dir(exe), "piper")) // install.ps1 -WithPiper layout
 		}
-		if model == "" {
-			model = fm
+		for _, d := range dirs {
+			fb, fa, fm := audio.FindPiper(d)
+			if fb == "" && fm == "" {
+				continue
+			}
+			if bin == "" && fb != "" {
+				bin = fb
+				if len(args) == 0 {
+					args = fa
+				}
+			}
+			if model == "" {
+				model = fm
+			}
+			if bin != "" && model != "" {
+				break
+			}
 		}
 	}
-	a.Audio.Names = &audio.Piper{Bin: bin, Args: c.PiperArgs, Model: model}
+	a.Audio.Names = &audio.Piper{Bin: bin, Args: args, Model: model}
 	if !c.Voicepack {
 		a.Audio.SetPack(nil)
 		return

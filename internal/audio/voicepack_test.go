@@ -361,8 +361,16 @@ func TestPiperExec(t *testing.T) {
 	model := filepath.Join(dir, "vi_VN-test-low.onnx")
 	os.WriteFile(model, []byte("x"), 0o644)
 	os.WriteFile(model+".json", []byte("{}"), 0o644)
-	if b, m := FindPiper(dir); b != bin || m != model {
-		t.Fatalf("FindPiper %q %q", b, m)
+	if b, a, m := FindPiper(dir); b != bin || m != model || len(a) != 0 {
+		t.Fatalf("FindPiper %q %q %q", b, a, m)
+	}
+	// The release bundle layout: dir/python/python.exe with the UTF-8 module args.
+	bdir := t.TempDir()
+	os.MkdirAll(filepath.Join(bdir, "python"), 0o755)
+	os.WriteFile(filepath.Join(bdir, "python", "python.exe"), []byte("x"), 0o755)
+	os.WriteFile(filepath.Join(bdir, "vi_VN-vais1000-medium.onnx"), []byte("x"), 0o644)
+	if b, a, _ := FindPiper(bdir); b != filepath.Join(bdir, "python", "python.exe") || strings.Join(a, " ") != "-I -X utf8 -m piper_tts" {
+		t.Fatalf("bundle FindPiper %q %q", b, a)
 	}
 	p := &Piper{Bin: bin, Model: model}
 	if !p.Available() {

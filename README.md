@@ -307,7 +307,7 @@ readable versions of it.
   no usable line, it falls back to the TTS templates above.
 - `{name}` is read by **Piper**, a small offline TTS. Set `piperPath` / `piperModel`, or put
   `piper.exe` and a `vi_VN-*.onnx` (with its `.onnx.json`) into `<audioDir>/piper/`. For
-  piper1-gpl, set `piperPath` to `python.exe` and `piperArgs` to `["-m","piper"]`.
+  piper1-gpl, set `piperPath` to `python.exe` and `piperArgs` to `["-I","-X","utf8","-m","piper_tts"]` (the release bundle's `piper/python/python.exe` is found automatically next to the exe or in `<audioDir>/piper`).
   `piperSpeakerNam` / `piperSpeakerNu` select speakers in a multi-speaker model. Fallbacks, in order:
   Windows SAPI, then the pack's "bạn mới" clip. Names are cleaned first: no emoji, symbols or URLs,
   light leetspeak handling, at most 20 characters. Names that are offensive or can't be pronounced

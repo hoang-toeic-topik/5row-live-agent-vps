@@ -103,7 +103,7 @@ func (p *Piper) Synth(ctx context.Context, text string, opt Options, dir string)
 
 // FindPiper looks for piper(.exe) and a vi_VN-*.onnx voice in dir (the
 // release puts them in <AudioDir>/piper). Empty strings when not found.
-func FindPiper(dir string) (bin, model string) {
+func FindPiper(dir string) (bin string, args []string, model string) {
 	for _, n := range []string{"piper.exe", "piper"} {
 		p := filepath.Join(dir, n)
 		if st, err := os.Stat(p); err == nil && !st.IsDir() {
@@ -111,8 +111,20 @@ func FindPiper(dir string) (bin, model string) {
 			break
 		}
 	}
+	if bin == "" {
+		// The release bundle: an embeddable Python with piper-tts in dir/python.
+		// -X utf8 makes stdin UTF-8 on Windows (else names arrive in the ANSI code
+		// page), -I keeps the working dir and PYTHONPATH out of the import path.
+		for _, n := range []string{filepath.Join("python", "python.exe"), filepath.Join("python", "bin", "python3")} {
+			p := filepath.Join(dir, n)
+			if st, err := os.Stat(p); err == nil && !st.IsDir() {
+				bin, args = p, []string{"-I", "-X", "utf8", "-m", "piper_tts"}
+				break
+			}
+		}
+	}
 	if m, _ := filepath.Glob(filepath.Join(dir, "vi_VN-*.onnx")); len(m) > 0 {
 		model = m[0]
 	}
-	return bin, model
+	return bin, args, model
 }
