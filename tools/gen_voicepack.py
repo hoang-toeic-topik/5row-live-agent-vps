@@ -30,6 +30,8 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
+import concurrent.futures
 import time
 import urllib.error
 import urllib.request
@@ -202,6 +204,9 @@ def synth(env, voice, text, args):
                 return data
         except urllib.error.HTTPError as e:
             msg = e.read(300).decode("utf-8", "replace")
+            for secret in (voice_id, env["ELEVENLABS_API_KEY"]):  # never echo ids/keys
+                if secret:
+                    msg = msg.replace(secret, "<redacted>")
             if e.code in (429, 500, 502, 503, 504) and attempt < 4:
                 time.sleep(2 * (attempt + 1) ** 2)
                 continue
@@ -344,6 +349,7 @@ def main():
     ap.add_argument("--install", metavar="AUDIO_DIR", help="copy manifest + clips into AUDIO_DIR/voicepack and exit")
     ap.add_argument("--voice", choices=VOICES, help="only this voice")
     ap.add_argument("--limit", type=int, default=0, help="generate at most N clips this run (try a few first)")
+    ap.add_argument("--jobs", type=int, default=2, help="parallel API requests (1-2)")
     ap.add_argument("--usd-per-1k", type=float, default=0.30, help="price per 1000 credits for the estimate")
     ap.add_argument("--stability", type=float, default=0.45)
     ap.add_argument("--similarity", type=float, default=0.8)
@@ -392,31 +398,60 @@ def main():
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg not found (needed for loudness normalisation)")
     raw_dir = os.path.join(args.out, ".raw")
-    made = 0
+    todo = []
+    for ln, s in clips(planned):
+        if args.voice and ln["voice"] != args.voice:
+            continue
+        if done(args.out, s["file"]):
+            continue
+        todo.append((ln, s))
+    paid = [0, 0]  # clips, characters sent this run
+    lock = threading.Lock()
+    stop = threading.Event()
+
+    def work(item):
+        ln, s = item
+        if stop.is_set():
+            return
+        raw = os.path.join(raw_dir, s["file"])
+        dst = os.path.join(args.out, s["file"])
+        os.makedirs(os.path.dirname(raw), exist_ok=True)
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        if not (os.path.isfile(raw) and os.path.getsize(raw) > 0):  # resume: never pay twice
+            with lock:
+                if args.limit and paid[0] >= args.limit:
+                    return
+                paid[0] += 1
+                n = paid[0]
+            data = synth(env, ln["voice"], s["say"], args)
+            with open(raw + ".tmp", "wb") as f:
+                f.write(data)
+            os.replace(raw + ".tmp", raw)
+            with lock:
+                paid[1] += len(s["say"])
+                print(f"[{n}/{len(todo)}] {s['file']}  “{s['say']}”", flush=True)
+        normalise(raw, dst)
+
+    jobs = max(1, min(2, args.jobs))
+    failed = 0
     try:
-        for ln, s in clips(planned):
-            if args.voice and ln["voice"] != args.voice:
-                continue
-            if done(args.out, s["file"]):
-                continue
-            raw = os.path.join(raw_dir, s["file"])
-            dst = os.path.join(args.out, s["file"])
-            os.makedirs(os.path.dirname(raw), exist_ok=True)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            if not (os.path.isfile(raw) and os.path.getsize(raw) > 0):  # resume: never pay twice
-                if args.limit and made >= args.limit:
-                    break
-                data = synth(env, ln["voice"], s["say"], args)
-                with open(raw + ".tmp", "wb") as f:
-                    f.write(data)
-                os.replace(raw + ".tmp", raw)
-                made += 1
-                print(f"[{made}] {s['file']}  “{s['say']}”")
-            normalise(raw, dst)
-    except Fatal as e:
-        print(f"stopped: {e}", file=sys.stderr)
+        with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
+            futs = [ex.submit(work, it) for it in todo]
+            for f in concurrent.futures.as_completed(futs):
+                try:
+                    f.result()
+                except Fatal as e:
+                    if not stop.is_set():
+                        print(f"stopped: {e}", file=sys.stderr)
+                    stop.set()
+                    failed += 1
+                except subprocess.SubprocessError as e:
+                    print(f"ffmpeg failed: {e}", file=sys.stderr)
+                    failed += 1
     except KeyboardInterrupt:
+        stop.set()
         print("interrupted", file=sys.stderr)
+    print(f"this run: {paid[1]} characters sent to ElevenLabs, {failed} failures")
     n, skipped = write_manifest(planned, args.out, args.manifest, model)
     print(f"manifest: {n} complete lines, {skipped} incomplete -> {args.manifest}")
 
