@@ -18,4 +18,12 @@ tts-cache/
 /voicepack/.raw/
 /voicepack/out/
 /voicepack/manifest.json
+# Piper bundle inputs (tools/piper-lock.txt; fetched into ../piper-vi, never committed)
+*.whl
+*.onnx
+*.onnx.json
+*.tar.gz
+*.zip
+/piper/
+/piper-vi/
 __pycache__/

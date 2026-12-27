@@ -59,6 +59,8 @@ camera in the bottom-right slot. On a VPS without one, the slot stays see-throug
    This checks the exe hash again, installs to `%LOCALAPPDATA%\5RowLiveAgent`, and adds the logon task.
    `-ExecutionPolicy Bypass` applies to this one PowerShell process only. Windows SmartScreen may warn
    because the exe is not code-signed; the SHA-256 check is what proves the file is the released one.
+   For the offline voice that reads viewer names, use the `...-windows-amd64-piper.zip` release instead
+   and add `-WithPiper` (see [Piper bundle](#piper-bundle-offline-voice-for-viewer-names)).
 4. **Agent token**: in 5Row Admin → **TikTok LIVE**, create an agent. Use *sandbox* first for testing; it
    shows the token **once**. Open `http://127.0.0.1:19190/` on the VPS → **Connection** → paste the
    token → Save → **Test Connection**. In Admin, make sure TikTok LIVE is enabled in settings and the
@@ -99,15 +101,18 @@ camera in the bottom-right slot. On a VPS without one, the slot stays see-throug
   Uninstalling does **not** revoke the token on the server; see [SECURITY.md](SECURITY.md).
 
 What `install.ps1` does **not** do: it needs no admin rights, it never touches Defender, Firewall,
-execution policy, or UAC, and it never downloads or runs anything except the agent. If Task Scheduler
+execution policy, or UAC, and it never downloads anything or runs anything except the agent (and, with
+`-WithPiper`, the bundled `python.exe` for one test sentence and the config update). If Task Scheduler
 refuses a logon task without admin rights, it falls back to a shortcut in the user's Startup folder.
-Options: `-InstallDir`, `-DelaySeconds`, `-ConfigDir`, `-EnvFile` (passed to the agent), `-Start`.
+Options: `-InstallDir`, `-DelaySeconds`, `-ConfigDir`, `-EnvFile` (passed to the agent), `-Start`,
+`-WithPiper` (with `-SkipPiperTest`, `-NoPiperConfig`).
 
 ### Files on Windows
 
 | Path | Contents |
 |---|---|
 | `%LOCALAPPDATA%\5RowLiveAgent\` | `5row-live-agent.exe`, `uninstall.ps1`, docs, `checksums.sha256` |
+| `%LOCALAPPDATA%\5RowLiveAgent\piper\` | only with `-WithPiper`: Python 3.12 embeddable + piper-tts, the voice, `NOTICE.txt`, `licenses\` |
 | `%APPDATA%\5row_tiktok_live\config.json` | settings (no secrets); see `config.example.json` |
 | `%APPDATA%\5row_tiktok_live\agent_token.dpapi` | agent token, encrypted with Windows DPAPI (current user) |
 | `%APPDATA%\5row_tiktok_live\elevenlabs_api_key.dpapi` | ElevenLabs key if saved in the UI (DPAPI) |
@@ -139,6 +144,7 @@ answered (DNS-rebinding guard). This stops other web pages in the same browser f
 ```bash
 ./build.sh            # go vet + go test + Windows exe + Linux binary + release zip + checksums
 ./build.sh --no-test  # skip vet/test
+tools/fetch_piper.sh && ./build.sh --with-piper   # also the Piper zip (see below)
 ```
 
 Output in `dist/` (git-ignored):
@@ -148,7 +154,9 @@ Output in `dist/` (git-ignored):
 - `5row-live-agent-<version>-windows-amd64.zip`: exe, `install.ps1`, `uninstall.ps1`,
   `config.example.json`, `README.md`, `SECURITY.md`, the three.js license, and `checksums.sha256` for
   the files inside
-- `checksums.sha256`: SHA-256 of the zip and of the exe
+- `5row-live-agent-<version>-windows-amd64-piper.zip` (`--with-piper`, about 165 MB): the same plus
+  `piper/` and `THIRD-PARTY-piper-NOTICE.txt`
+- `checksums.sha256`: SHA-256 of the zip(s) and of the exe
 
 The build is reproducible: the same commit and the same Go version (from `go.mod`) give byte-identical
 files. CI checks this by building twice. Releases come from
@@ -158,6 +166,40 @@ the workflow's own token with `contents: write` in the release job, and actions 
 
 `config.example.json` is generated from `config.Default()`, and a test keeps them equal. Regenerate it
 with `go test ./internal/config -run TestConfigExample -update`.
+
+### Piper bundle (offline voice for viewer names)
+
+Viewer names inside the pre-recorded voice-pack lines are read by
+[Piper](https://github.com/OHF-Voice/piper1-gpl) (`piper-tts` 1.9.2, GPL-3.0-or-later) with the voice
+`vi_VN-vais1000-medium` (trained on VAIS-1000, CC BY 4.0). It runs on the VPS's CPU, offline, about 1.5 s
+and 150 MB RAM per new name (names are cached). The normal zip does not contain it.
+
+- `tools/piper-lock.txt` pins every input: the Python 3.12.10 embeddable package (python.org), the
+  win_amd64/cp312 wheels of `piper-tts` and its dependencies (`onnxruntime`, `numpy`, `protobuf`,
+  `flatbuffers`, `packaging`, `pathvalidate`; PyPI), the piper sdist (GPL source), and the voice
+  (Hugging Face `rhasspy/piper-voices`), each with size, SHA-256 and URL.
+  `tools/fetch_piper.sh` downloads missing ones into `PIPER_DIR` (default `../piper-vi`) and checks
+  them. None of these files is committed.
+- `./build.sh --with-piper` runs `tools/piper_bundle.py`, which checks the lock again, unpacks the
+  embeddable Python, adds `Lib\site-packages` + `import site` to `python312._pth`, and unpacks the
+  wheels into `Lib\site-packages` the way pip would, checking each file against the wheel's `RECORD`.
+  No pip, no internet, no compiler. `piper/files.sha256` lists all files; its hash is in the zip's
+  `checksums.sha256`.
+- On the VPS: extract the `-piper.zip` and run
+  `powershell -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 -WithPiper -Autostart -Start`.
+  It copies only the listed files to `%LOCALAPPDATA%\5RowLiveAgent\piper\` and checks every hash, runs
+  one test sentence, then sets `piperPath` (`...\piper\python\python.exe`), `piperArgs`
+  (`["-I","-X","utf8","-m","piper_tts"]`) and `piperModel` in `config.json`. `-X utf8` makes Python
+  read the name on stdin as UTF-8 whatever the Windows code page; `-I` keeps environment variables and
+  the current folder out of Python's import path.
+- onnxruntime needs the **Microsoft Visual C++ 2015-2022 Redistributable (x64)**, which Python does not
+  bring. Many servers have it already; `install.ps1` warns if `msvcp140.dll` / `msvcp140_1.dll` are
+  missing and then leaves `config.json` alone. Install it (admin) from
+  <https://aka.ms/vc14/vc_redist.x64.exe> and run `install.ps1 -WithPiper` again.
+- If Piper is missing or fails, names fall back to the Windows voice, then to a generic clip.
+- Licenses: `piper/NOTICE.txt` (also `THIRD-PARTY-piper-NOTICE.txt`), `piper/licenses/`, and the GPL
+  source `piper/source/piper_tts-1.9.2.tar.gz` in the zip. The agent exe does not link Piper; it starts
+  it as a separate program.
 
 ## Development quick start (no backend, no TikTok)
 
@@ -343,6 +385,11 @@ Trên cùng máy Windows, trong cùng phiên đăng nhập (RDP), còn phải c�
 5Row Admin → TikTok LIVE, dán vào `http://127.0.0.1:19190/` mục **Connection** → thử Simulator → cài và
 đăng nhập TikFinity, bật Event API → thêm overlay 1080×1920 vào LIVE Studio, thu tiếng một lần → **Start
 Agent (Real)** → **Go LIVE** → đăng xuất/đăng nhập lại để kiểm tra tự khởi động.
+
+**Giọng đọc tên người xem (Piper, offline):** dùng bản `...-windows-amd64-piper.zip` và thêm
+`-WithPiper` khi chạy `install.ps1`. Script tự kiểm tra SHA-256 từng file, đọc thử một câu rồi ghi
+`piperPath` / `piperArgs` / `piperModel` vào `config.json`. Nếu báo thiếu `msvcp140.dll`, cài *Microsoft
+Visual C++ Redistributable x64* (cần quyền admin) rồi chạy lại. Không cần internet.
 
 **Gỡ cài đặt:** chạy `uninstall.ps1` trong `%LOCALAPPDATA%\5RowLiveAgent`. Script hỏi trước khi xóa
 thư mục dữ liệu (cấu hình, token đã mã hóa). **Mất VPS hoặc nghi lộ token:** vào 5Row Admin → TikTok

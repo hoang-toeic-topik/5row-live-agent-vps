@@ -85,7 +85,21 @@ the server. Always revoke from Admin.
   Anyone can rebuild a tag with the Go version from `go.mod` and compare against `checksums.sha256`.
 - `install.ps1` refuses to install an exe whose SHA-256 does not match `checksums.sha256`. It needs no
   admin rights, never changes Defender, Firewall, or execution-policy settings, and never downloads or
-  runs anything else.
+  runs anything else (with `-WithPiper` it also runs the bundled `python.exe`, see below).
+- The optional Piper zip (`--with-piper`) adds third-party code: the Python 3.12.10 embeddable package
+  and PyPI wheels (piper-tts, onnxruntime, numpy, protobuf, flatbuffers, packaging, pathvalidate) plus
+  the voice model. Each input is pinned by SHA-256 in `tools/piper-lock.txt` and checked at build time
+  (wheel files also against their own `RECORD`); the Python package's MD5 matched python.org and its
+  GPG signature (Steve Dower, `FC624643487034E5`) was checked when the lock was written. In the zip,
+  `piper/files.sha256` lists every file and is itself in `checksums.sha256`. `install.ps1 -WithPiper`
+  copies only listed files, checks each copy, downloads nothing and runs no pip. It runs the bundled
+  `python.exe` twice: one test sentence and `set_config.py`, which changes only the three `piper*` keys
+  of `config.json` (backup `config.json.before-piper`).
+- At runtime the agent starts `python.exe -I -X utf8 -m piper_tts` once per new name, as the same user,
+  with the name on stdin (never on the command line). `-I` means `PYTHONPATH`, user site-packages and
+  the current folder are ignored; the embeddable's `python312._pth` limits imports to the install folder.
+  Piper makes no network connections. Anyone who can write to `%LOCALAPPDATA%\5RowLiveAgent\piper\` can
+  run code as this user, the same as for the exe.
 - The exe is **not code-signed** yet, so Windows SmartScreen may warn. Check the hash instead of
   clicking through blindly.
 

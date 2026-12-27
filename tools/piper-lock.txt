@@ -1,0 +1,23 @@
+# Inputs of the optional Piper bundle (./build.sh --with-piper). One line per file:
+#   <sha256> <size> <path under PIPER_DIR> <official URL>
+# build.sh refuses to package a file whose size or sha256 differs. tools/fetch_piper.sh
+# downloads missing files from exactly these URLs. Verified 2026-12-27:
+#   - wheels + sdist: sha256 == PyPI JSON API digests (pypi.org/pypi/<name>/<ver>/json)
+#   - python embeddable: MD5 fe8ef205f2e9c3ba44d0cf9954e1abd3 == python.org release page,
+#     GPG signature (.asc) good from Steve Dower 7ED1 0B65 31D7 C8E1 BC29 6021 FC62 4643 4870 34E5
+#     (python.org: Windows binaries key FC624643487034E5)
+#   - voice: .onnx sha256 == Hugging Face LFS oid; .onnx.json and MODEL_CARD git blob ids
+#     == Hugging Face tree API (rhasspy/piper-voices, commit 6992629d6fdfcf57cbf19cae34e747a532a390f6)
+# Python 3.12.10 is the last 3.12 release with Windows binaries (later 3.12.x are source-only).
+0567643f67b8329a46b3f0b549befc58e1e7e21ef558677768068d23a41d8471 63221984 vi_VN-vais1000-medium.onnx https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx
+19240ab1eb13e5eb9c7dd00f9d1de5db08ff88d591c5008cbd24f1a25f51e13a 6197 vi_VN-vais1000-medium.onnx.json https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json
+30ddb0c918c28fea1af865c7b2e0b23b77a938734e5db8e667dc50b3b80e9993 538 MODEL_CARD https://huggingface.co/rhasspy/piper-voices/resolve/6992629d6fdfcf57cbf19cae34e747a532a390f6/vi/vi_VN/vais1000/medium/MODEL_CARD
+4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3 11133606 win/python/python-3.12.10-embed-amd64.zip https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip
+cc3504e9e0d2e38e24526830a665a62b50e9e428787f0bf8aecde59f3243593e 24986424 win/source/piper_tts-1.9.2.tar.gz https://files.pythonhosted.org/packages/00/f2/633a801ee423c0d8c37f7e18ef9499c1b4fd86bd17e67bcfd4c4801a69e4/piper_tts-1.9.2.tar.gz
+d66fbef33012bcb895eed8254f91ced8c3d5ef4ed6019ae3fe96195edd53e6b3 30962 win/wheels/flatbuffers-26.12.11-py3-none-any.whl https://files.pythonhosted.org/packages/e6/7f/bcc7654037a71c703a330be75a85a76b0b548c8d0edbfe092a662d268724/flatbuffers-26.12.11-py3-none-any.whl
+919eb420662b0b4ba34889df503f3d5329775b0c1d5f7e5f5af4fba8315b1e30 12580189 win/wheels/numpy-2.5.5-cp312-cp312-win_amd64.whl https://files.pythonhosted.org/packages/d1/71/b1ce51834c21020d189332979d38ba7350eb6cd7ca8c8ec424a663b0ca6f/numpy-2.5.5-cp312-cp312-win_amd64.whl
+efe7456952c243a05a53d5b8732953625144642c2f3989094277f6217f0c0c40 16698767 win/wheels/onnxruntime-1.32.0-cp312-cp312-win_amd64.whl https://files.pythonhosted.org/packages/a9/3e/27039badc39a1b01628b6b40b1ff1bf4a886e6dfb2f311c483606b7c86f7/onnxruntime-1.32.0-cp312-cp312-win_amd64.whl
+81383611a09c1bc0b08b76e0fd5829d7c6824c65b27a6aee339da133f4233ea2 140049 win/wheels/packaging-26.4-py3-none-any.whl https://files.pythonhosted.org/packages/ba/7b/5504f91c9c2733f693d7759e50ede5d27119d4da7e5836c46d3b5ff81d56/packaging-26.4-py3-none-any.whl
+5263baab691f8e1af96092fa5137ee17df5bdfbd6cff1fcac4d6ef4bc2e1735f 24305 win/wheels/pathvalidate-3.3.1-py3-none-any.whl https://files.pythonhosted.org/packages/9a/70/875f4a23bfc4731703a5835487d0d2fb999031bd415e7d17c0ae615c18b7/pathvalidate-3.3.1-py3-none-any.whl
+0c89e953a9a8dd43fbac1137774607a6d8dc41364575c8ac743e17f5b1ff526c 34802488 win/wheels/piper_tts-1.9.2-cp39-abi3-win_amd64.whl https://files.pythonhosted.org/packages/2e/22/61932d4cc8cd39fe970a7ede457e32babee43bbc2b0ace51e235456ddb57/piper_tts-1.9.2-cp39-abi3-win_amd64.whl
+95e9203bdda228df098d4edee78602d00d31939189cddebd488e2c3990834cc8 473735 win/wheels/protobuf-7.37.1-cp310-abi3-win_amd64.whl https://files.pythonhosted.org/packages/42/58/ad17a11e101083565f338e9d21aa31bff4a10a81cbfec25f3dc6153bee11/protobuf-7.37.1-cp310-abi3-win_amd64.whl

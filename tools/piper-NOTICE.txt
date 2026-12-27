@@ -1,0 +1,57 @@
+Piper bundle of the 5Row TikTok LIVE agent: third-party notices
+================================================================
+
+The folder piper/ (zip "...-windows-amd64-piper.zip" only) contains a small
+offline text-to-speech engine that reads viewer names in Vietnamese. It is a
+separate program: the agent starts it as a process (python.exe -m piper_tts)
+and reads the WAV file it writes. Nothing in it connects to the internet.
+All files are unmodified copies of the originals listed in SOURCES.txt, except
+python\python312._pth (two lines added to enable site-packages). Wheels are
+unpacked into python\Lib\site-packages exactly as pip would.
+
+1. Piper TTS (piper-tts 1.9.2, "piper1-gpl")
+   Author: The Home Assistant Authors (Open Home Foundation).
+   License: GNU General Public License v3.0 or later (licenses/piper_tts/COPYING).
+   Source: https://github.com/OHF-Voice/piper1-gpl (tag v1.9.2)
+           https://pypi.org/project/piper-tts/1.9.2/
+   Corresponding source of the wheel: source/piper_tts-1.9.2.tar.gz in this zip
+   (the PyPI sdist, sha256 cc3504e9e0d2e38e24526830a665a62b50e9e428787f0bf8aecde59f3243593e).
+   The wheel's espeakbridge.pyd links espeak-ng statically and ships
+   espeak-ng-data. espeak-ng is GPL-3.0-or-later; the exact source used by the
+   build is https://github.com/espeak-ng/espeak-ng/tree/724808c5a83f9ef95fdd0db886ba7ba537ff224a
+   (pinned in CMakeLists.txt of the sdist).
+   You may redistribute and change Piper under the GPL. This notice applies to
+   piper/ only; the agent (5row-live-agent.exe) does not link Piper.
+   Also inside the wheel: g2pW (Apache-2.0, licenses/piper_tts/licenses/), and data
+   for other languages with their own LICENSE/SOURCE files (piper_tts/hebrew,
+   piper_tts/lithuanian, piper_tts/rules under python/Lib/site-packages).
+
+2. Voice model vi_VN-vais1000-medium (rhasspy/piper-voices)
+   Files: vi_VN-vais1000-medium.onnx, vi_VN-vais1000-medium.onnx.json, MODEL_CARD
+   From: https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium
+   Trained on the VAIS-1000 Vietnamese Speech Synthesis Corpus
+   (https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus),
+   licensed under Creative Commons Attribution 4.0 International (CC BY 4.0),
+   https://creativecommons.org/licenses/by/4.0/ . Fine-tuned from the Piper
+   en_US hifi_tts_92 base model (Hi-Fi TTS dataset, reader 92, CC BY 4.0).
+   Attribution: "Vietnamese voice: Piper vi_VN-vais1000-medium, trained on
+   VAIS-1000 (CC BY 4.0)". No changes were made to the model.
+   No warranty; the licensor does not endorse this use.
+
+3. onnxruntime 1.32.0 - MIT License, Copyright (c) Microsoft Corporation.
+   licenses/onnxruntime/LICENSE and ThirdPartyNotices.txt.
+   https://github.com/microsoft/onnxruntime
+   Needs the Microsoft Visual C++ 2015-2022 Redistributable (x64)
+   (MSVCP140.dll, MSVCP140_1.dll); it is not included here.
+
+4. Python 3.12.10 embeddable package - Python Software Foundation License
+   (licenses/python/LICENSE.txt, also python/LICENSE.txt). https://www.python.org/
+
+5. Python packages, licenses under licenses/<name>/:
+   numpy 2.5.5            BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+                          (bundles OpenBLAS (BSD-3-Clause) and msvcp140 from the
+                          Microsoft Visual C++ Redistributable)
+   protobuf 7.37.1        BSD-3-Clause
+   flatbuffers 26.12.11   Apache-2.0
+   packaging 26.4         Apache-2.0 OR BSD-2-Clause
+   pathvalidate 3.3.1     MIT
