@@ -267,7 +267,7 @@ func (f *seqTTS) Synth(_ context.Context, text string, opt Options, _ string) (s
 
 func runManager(t *testing.T, packDir string, names, sys TTS) (*Manager, chan Cue) {
 	t.Helper()
-	m := NewManager(Settings{QueueMax: 5, MaxAge: time.Minute, TTSMode: "system", PackDir: packDir, CacheDir: t.TempDir(),
+	m := NewManager(Settings{QueueMax: 5, MaxAge: time.Minute, TTSMode: "system", CacheDir: t.TempDir(),
 		NameSpeakers: map[string]string{VoiceNu: "3"}})
 	m.Names, m.System = names, sys
 	cues := make(chan Cue, 8)
@@ -318,14 +318,14 @@ func TestManagerPlaysSequenceAndFallsBack(t *testing.T) {
 	if c.URLs[1] != "/media/tts/x.wav" { // Piper failed -> SAPI/espeak (fake)
 		t.Fatalf("system fallback: %v", c.URLs)
 	}
-	m.Configure(Settings{QueueMax: 5, MaxAge: time.Minute, TTSMode: "off", PackDir: vp.Dir, CacheDir: t.TempDir()})
+	m.Configure(Settings{QueueMax: 5, MaxAge: time.Minute, TTSMode: "off", CacheDir: t.TempDir()})
 	m.Enqueue(Item{Parts: parts, Text: "Chào Lan", Priority: PrioHigh}, 0)
 	c = next(t, cues)
 	if c.URLs[1] != "/media/vp/nu/name.generic.1.mp3" {
 		t.Fatalf("generic fallback: %v", c.URLs)
 	}
 
-	m.Configure(Settings{QueueMax: 5, MaxAge: time.Minute, TTSMode: "system", PackDir: vp.Dir, CacheDir: t.TempDir()})
+	m.Configure(Settings{QueueMax: 5, MaxAge: time.Minute, TTSMode: "system", CacheDir: t.TempDir()})
 	if err := os.Remove(filepath.Join(vp.Dir, "nu", "welcome.01.2.mp3")); err != nil {
 		t.Fatal(err)
 	}

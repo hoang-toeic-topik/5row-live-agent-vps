@@ -25,6 +25,7 @@ import (
 	"github.com/caroarena/5row_tiktok_live/internal/secret"
 	"github.com/caroarena/5row_tiktok_live/internal/sim"
 	"github.com/caroarena/5row_tiktok_live/internal/tikfinity"
+	"github.com/caroarena/5row_tiktok_live/voicepack"
 )
 
 // Version is reported in the heartbeat and the UI; main sets it from the
@@ -178,7 +179,6 @@ func (a *App) audioSettings(c config.Config) audio.Settings {
 		Gap: time.Duration(c.AudioGapMs) * time.Millisecond, MaxAge: time.Duration(c.AudioMaxAgeSec) * time.Second,
 		QueueMax: c.AudioQueueLimit, AudioDir: c.AudioDir, CacheDir: filepath.Join(a.opt.ConfigDir, "tts-cache"),
 		TTSMode: c.TTS, BadWords: c.BadWords,
-		PackDir:      filepath.Join(c.AudioDir, "voicepack"),
 		NameSpeakers: map[string]string{audio.VoiceNam: c.PiperSpeakerNam, audio.VoiceNu: c.PiperSpeakerNu},
 	}
 }
@@ -201,22 +201,25 @@ func (a *App) applyVoice(c config.Config) {
 		a.Audio.SetPack(nil)
 		return
 	}
+	// a pack in <audioDir>/voicepack overrides the one embedded in the exe
 	dir := filepath.Join(c.AudioDir, "voicepack")
-	if old := a.Audio.Pack(); old != nil && old.Dir == dir {
+	label, load := dir, func() (*audio.Voicepack, error) { return audio.LoadVoicepack(dir) }
+	if _, err := os.Stat(filepath.Join(dir, "manifest.json")); err != nil {
+		label, load = "embedded", func() (*audio.Voicepack, error) { return audio.LoadVoicepackFS(voicepack.FS(), "embedded") }
+	}
+	if old := a.Audio.Pack(); old != nil && old.Dir == label {
 		old.SetBadWords(c.BadWords)
 		return // already loaded; restart the agent after replacing the pack files
 	}
-	vp, err := audio.LoadVoicepack(dir)
+	vp, err := load()
 	if err != nil {
-		if !os.IsNotExist(err) {
-			a.Logf("voicepack: %v (using TTS)", err)
-		}
+		a.Logf("voicepack: %v (using TTS)", err)
 		a.Audio.SetPack(nil)
 		return
 	}
 	vp.SetBadWords(c.BadWords)
 	a.Audio.SetPack(vp)
-	a.Logf("voicepack: %d lines from %s; names: %s", vp.Lines(), dir, a.Audio.Status().NameTTS)
+	a.Logf("voicepack: %d lines (%s); names: %s", vp.Lines(), label, a.Audio.Status().NameTTS)
 }
 
 // Run starts the background loops (heartbeat, event flusher, audio).

@@ -1,0 +1,3190 @@
+{
+ "version": 1,
+ "model": "eleven_v3",
+ "lufs": -16.0,
+ "generated": "2026-12-27T16:17:40Z",
+ "lines": [
+  {
+   "id": "welcome.01",
+   "situation": "welcome",
+   "voice": "nu",
+   "text": "Chào {name}! Thả tim, chia sẻ để leo lên hạng một và vào ván sau nha.",
+   "seq": [
+    {
+     "file": "nu/welcome.01.1.mp3",
+     "text": "Chào",
+     "sha256": "04eb2fec4c1700ce1cfa27075eb32b3628e4814baea22e9bf88435b8cf4c4fb4"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/welcome.01.2.mp3",
+     "text": "Thả tim, chia sẻ để leo lên hạng một và vào ván sau nha.",
+     "sha256": "91950fcf68095596cb7af8db22bce2027e31ea55f721b0b82fadafddb8da0c5c"
+    }
+   ]
+  },
+  {
+   "id": "welcome.02",
+   "situation": "welcome",
+   "voice": "nam",
+   "text": "Chào mừng {name} vào live! Ai xếp hạng một sẽ được đánh ván tiếp theo đó.",
+   "seq": [
+    {
+     "file": "nam/welcome.02.1.mp3",
+     "text": "Chào mừng",
+     "sha256": "ef9d15c9cfb08be80beb47b33b01d6daf10acc6997044b479ac495ca89315b92"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/welcome.02.2.mp3",
+     "text": "vào live! Ai xếp hạng một sẽ được đánh ván tiếp theo đó.",
+     "sha256": "9cdb362b383bd858a92c4110e3ba5949a2d1a27cd73b6cef61cb196d2c879067"
+    }
+   ]
+  },
+  {
+   "id": "welcome.03",
+   "situation": "welcome",
+   "voice": "nu",
+   "text": "{name} tới rồi kìa! Thả tim để được cộng điểm, leo hạng vào đánh nhé.",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/welcome.03.mp3",
+     "text": "tới rồi kìa! Thả tim để được cộng điểm, leo hạng vào đánh nhé.",
+     "sha256": "ce6b3cb8940251255ad4eb51b1c1b4bdc8a16e018a20348673f8de333530c791"
+    }
+   ]
+  },
+  {
+   "id": "welcome.04",
+   "situation": "welcome",
+   "voice": "nam",
+   "text": "Xin chào {name}! Ở đây đánh cờ caro, ai đứng hạng một là vào trận kế tiếp.",
+   "seq": [
+    {
+     "file": "nam/welcome.04.1.mp3",
+     "text": "Xin chào",
+     "sha256": "a8b2b2801a99e27be504bf5fca330a7c0e6086ab3590d66b1222707b3feaf06f"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/welcome.04.2.mp3",
+     "text": "Ở đây đánh cờ caro, ai đứng hạng một là vào trận kế tiếp.",
+     "sha256": "538ee27d882703bf887ef3b468157c74594d7e3e19c50e73754143df5c258589"
+    }
+   ]
+  },
+  {
+   "id": "welcome.05",
+   "situation": "welcome",
+   "voice": "nu",
+   "text": "Hello {name}! Thả tim, chia sẻ, tặng quà để lên hạng một rồi vào chơi nhé.",
+   "seq": [
+    {
+     "file": "nu/welcome.05.1.mp3",
+     "text": "Hello",
+     "sha256": "7b0892ccbc314fe69708febfaee4fe89cf49aade3210b7d9843d41379a7d3a5b"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/welcome.05.2.mp3",
+     "text": "Thả tim, chia sẻ, tặng quà để lên hạng một rồi vào chơi nhé.",
+     "sha256": "4bfbbe6a14e3806f39f005d0de7cc3b787b65411b8da0336a29c7f966e78ea90"
+    }
+   ]
+  },
+  {
+   "id": "welcome.06",
+   "situation": "welcome",
+   "voice": "nam",
+   "text": "{name} ơi, vào đúng lúc lắm! Leo lên hạng một là ván sau tới lượt bạn.",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/welcome.06.mp3",
+     "text": "ơi, vào đúng lúc lắm! Leo lên hạng một là ván sau tới lượt bạn.",
+     "sha256": "b2c52026d7aa92331907225b20ba9bc94f2864aa4c381ec1834d939973702a9b"
+    }
+   ]
+  },
+  {
+   "id": "promo.01",
+   "situation": "promo",
+   "voice": "nu",
+   "text": "Ai xếp hạng một sẽ được đánh ván tiếp theo nhé mọi người!",
+   "seq": [
+    {
+     "file": "nu/promo.01.mp3",
+     "text": "Ai xếp hạng một sẽ được đánh ván tiếp theo nhé mọi người!",
+     "sha256": "d112328507b9567813e96fc940aa7474aa6fd72ff804cf86c453dff7be1e4e0d"
+    }
+   ]
+  },
+  {
+   "id": "promo.02",
+   "situation": "promo",
+   "voice": "nam",
+   "text": "Truy cập trang 5row.online để đánh ván tiếp theo nha!",
+   "seq": [
+    {
+     "file": "nam/promo.02.mp3",
+     "text": "Truy cập trang 5row.online để đánh ván tiếp theo nha!",
+     "sha256": "19754c41d4ce0e0b7e6ea0fec0282699bb7687b906db804570ad8634bacd80ea"
+    }
+   ]
+  },
+  {
+   "id": "promo.03",
+   "situation": "promo",
+   "voice": "nu",
+   "text": "Thả tim, chia sẻ để leo lên hạng một và vào ván sau nhé!",
+   "seq": [
+    {
+     "file": "nu/promo.03.mp3",
+     "text": "Thả tim, chia sẻ để leo lên hạng một và vào ván sau nhé!",
+     "sha256": "74861e9bd2a1c05187ed3195b42231cc97a78691151fed35cef2504ec71afb07"
+    }
+   ]
+  },
+  {
+   "id": "promo.04",
+   "situation": "promo",
+   "voice": "nam",
+   "text": "Cách chơi rất dễ: lên hạng một để vào trận, tới lượt thì comment tọa độ, ví dụ H8.",
+   "seq": [
+    {
+     "file": "nam/promo.04.mp3",
+     "text": "Cách chơi rất dễ: lên hạng một để vào trận, tới lượt thì comment tọa độ, ví dụ H8.",
+     "sha256": "b3331768a43e3c41386d8cfc75687290b73bd68682f71eb1462cf02bda3ff1b4"
+    }
+   ]
+  },
+  {
+   "id": "promo.05",
+   "situation": "promo",
+   "voice": "nu",
+   "text": "Muốn đánh thêm thì truy cập 5row.online, chơi ngay trên trình duyệt nha.",
+   "seq": [
+    {
+     "file": "nu/promo.05.mp3",
+     "text": "Muốn đánh thêm thì truy cập 5row.online, chơi ngay trên trình duyệt nha.",
+     "sha256": "9c4d5c7714733efb0dd4199a279ebdf3a40d50a6d2a182d70181cdac101d6425"
+    }
+   ]
+  },
+  {
+   "id": "promo.06",
+   "situation": "promo",
+   "voice": "nam",
+   "text": "Thả tim, chia sẻ, tặng quà đều được cộng điểm, hạng một được vào đánh trước!",
+   "seq": [
+    {
+     "file": "nam/promo.06.mp3",
+     "text": "Thả tim, chia sẻ, tặng quà đều được cộng điểm, hạng một được vào đánh trước!",
+     "sha256": "9a2d60be51f82742d51646cdae5b9ef374122943c2a6a5eb823703f702553a7e"
+    }
+   ]
+  },
+  {
+   "id": "next.01",
+   "situation": "next_up",
+   "voice": "nu",
+   "text": "{name} đang đứng hạng một, ván sau là của bạn nha!",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/next.01.mp3",
+     "text": "đang đứng hạng một, ván sau là của bạn nha!",
+     "sha256": "3d549bbd820972bb42d286d97ab319c420172afa5a6870a830740f9706c70717"
+    }
+   ]
+  },
+  {
+   "id": "next.02",
+   "situation": "next_up",
+   "voice": "nam",
+   "text": "Người tiếp theo vào bàn là {name}! Chuẩn bị nha.",
+   "seq": [
+    {
+     "file": "nam/next.02.1.mp3",
+     "text": "Người tiếp theo vào bàn là",
+     "sha256": "509eb45ffa5bb68552b282d083694ba2907577ab245dcc0f0d6659eb441da4c3"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/next.02.2.mp3",
+     "text": "Chuẩn bị nha.",
+     "sha256": "6a44f36ef1b25dc6f20e8e662a993594b97471f7d53b56ca7ced7ac59d338ee3"
+    }
+   ]
+  },
+  {
+   "id": "next.03",
+   "situation": "next_up",
+   "voice": "nu",
+   "text": "{name} ơi, chuẩn bị nhé, bạn đánh ván tiếp theo đó.",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/next.03.mp3",
+     "text": "ơi, chuẩn bị nhé, bạn đánh ván tiếp theo đó.",
+     "sha256": "fdc8f63f4f6b06a707905f705287041f488b5105fd2850f0b10f8e2b12953bba"
+    }
+   ]
+  },
+  {
+   "id": "next.04",
+   "situation": "next_up",
+   "voice": "nam",
+   "text": "Top một hiện tại là {name}, giữ vững hạng để vào trận kế tiếp nha!",
+   "seq": [
+    {
+     "file": "nam/next.04.1.mp3",
+     "text": "Top một hiện tại là",
+     "sha256": "00b827e8acfb60cd152b9da1f3ca487a3e72f20c4f447b17d512c66f23a4de5b"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/next.04.2.mp3",
+     "text": "giữ vững hạng để vào trận kế tiếp nha!",
+     "sha256": "e3962b8013374d6b1ac761bd1165121a8582ee24dd028d6e03f46fa88a5581a4"
+    }
+   ]
+  },
+  {
+   "id": "next.05",
+   "situation": "next_up",
+   "voice": "nu",
+   "text": "Sẵn sàng chưa {name}? Hết ván này là tới bạn.",
+   "seq": [
+    {
+     "file": "nu/next.05.1.mp3",
+     "text": "Sẵn sàng chưa",
+     "sha256": "e4d780dc03ef085b71e65c356ee24ffbc9963d70ce3c21176c5d4a44a079fd0f"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/next.05.2.mp3",
+     "text": "Hết ván này là tới bạn.",
+     "sha256": "e84b87de9e9162b2926a1c07b09ca00316628d3e74ddb460e9e2d2ed804796e1"
+    }
+   ]
+  },
+  {
+   "id": "start.01",
+   "situation": "match_start",
+   "voice": "nam",
+   "text": "Trận mới bắt đầu! {x} cầm X đi trước, {o} cầm O.",
+   "seq": [
+    {
+     "file": "nam/start.01.1.mp3",
+     "text": "Trận mới bắt đầu!",
+     "sha256": "a93cd12a9d2c71d16d4c161c85c1996cc3b772bb060d5cb855ed85ace682a838"
+    },
+    {
+     "slot": "x"
+    },
+    {
+     "file": "nam/start.01.2.mp3",
+     "text": "cầm X đi trước,",
+     "sha256": "7c936bd77916af5bb561d486bfa99dd9254a1eb7bdafeaabe8746771d9291260"
+    },
+    {
+     "slot": "o"
+    },
+    {
+     "file": "nam/start.01.3.mp3",
+     "text": "cầm O.",
+     "sha256": "661250ecd033f98d615c4446f413b223779b0d7945cf185f2cfde28d3bcdfe31"
+    }
+   ]
+  },
+  {
+   "id": "start.02",
+   "situation": "match_start",
+   "voice": "nu",
+   "text": "Vào trận nào! {x} quân X, đấu với {o} quân O.",
+   "seq": [
+    {
+     "file": "nu/start.02.1.mp3",
+     "text": "Vào trận nào!",
+     "sha256": "b696524e1eeea6bc54b7d1bfa1af0f2e8e1885d3712aca681acd94413f01c9d2"
+    },
+    {
+     "slot": "x"
+    },
+    {
+     "file": "nu/start.02.2.mp3",
+     "text": "quân X, đấu với",
+     "sha256": "fbe3af278036e19afb7ed45cc7feebb033eb8fcbfe07b5b15680f7a847a42270"
+    },
+    {
+     "slot": "o"
+    },
+    {
+     "file": "nu/start.02.3.mp3",
+     "text": "quân O.",
+     "sha256": "f44d05bf4d612d5432e716e509de162d45b604ac63af46d797a1adcef881388e"
+    }
+   ]
+  },
+  {
+   "id": "start.03",
+   "situation": "match_start",
+   "voice": "nam",
+   "text": "Ván mới! {x} đi trước, đối thủ là {o}. Chúc hai bạn đánh hay!",
+   "seq": [
+    {
+     "file": "nam/start.03.1.mp3",
+     "text": "Ván mới!",
+     "sha256": "b76e925510a026995b6b2dbea5c3bdd67236efb714273953ece611659fe7c428"
+    },
+    {
+     "slot": "x"
+    },
+    {
+     "file": "nam/start.03.2.mp3",
+     "text": "đi trước, đối thủ là",
+     "sha256": "2337bf7ff8f4851e8422a6819515eb10d6ef68a79271ea5ed3a5ad89021b4cd7"
+    },
+    {
+     "slot": "o"
+    },
+    {
+     "file": "nam/start.03.3.mp3",
+     "text": "Chúc hai bạn đánh hay!",
+     "sha256": "c471566c1740de9ca22e055583d126319e2331c3059a898c39099a02bf5bc1af"
+    }
+   ]
+  },
+  {
+   "id": "start.04",
+   "situation": "match_start",
+   "voice": "nu",
+   "text": "Bàn cờ đã sẵn sàng: {x} cầm X, {o} cầm O. Bắt đầu!",
+   "seq": [
+    {
+     "file": "nu/start.04.1.mp3",
+     "text": "Bàn cờ đã sẵn sàng:",
+     "sha256": "29e31f3104eb638f9beb52c4e22fbb915d8936bdc0cd073bff8337eeb2490338"
+    },
+    {
+     "slot": "x"
+    },
+    {
+     "file": "nu/start.04.2.mp3",
+     "text": "cầm X,",
+     "sha256": "a2f8e9aecfd6e0066ce2efd66f818bd20fd4a76581e9d5119290757120ca2c45"
+    },
+    {
+     "slot": "o"
+    },
+    {
+     "file": "nu/start.04.3.mp3",
+     "text": "cầm O. Bắt đầu!",
+     "sha256": "65960f993985581d65ef2a5650a89abd3ebd2decfdce0a83c4b6cad40ac1e9fa"
+    }
+   ]
+  },
+  {
+   "id": "start.05",
+   "situation": "match_start",
+   "voice": "nam",
+   "text": "{x} gặp {o}! X đi trước nhé, mọi người cổ vũ nào.",
+   "seq": [
+    {
+     "slot": "x"
+    },
+    {
+     "file": "nam/start.05.1.mp3",
+     "text": "gặp",
+     "sha256": "efbfd7a534cfe53bab9ca118184d10e45883cf4b49b8a29e203ab212eb00fca1"
+    },
+    {
+     "slot": "o"
+    },
+    {
+     "file": "nam/start.05.2.mp3",
+     "text": "X đi trước nhé, mọi người cổ vũ nào.",
+     "sha256": "58389a5b6f728ef36d4a3515b7d329896857fd9f03a11fe478a298d3aa50c787"
+    }
+   ]
+  },
+  {
+   "id": "vsai.01",
+   "situation": "vs_ai",
+   "voice": "nu",
+   "text": "Chưa có đối thủ nên {name} sẽ đấu với máy nhé. Cố lên!",
+   "seq": [
+    {
+     "file": "nu/vsai.01.1.mp3",
+     "text": "Chưa có đối thủ nên",
+     "sha256": "c901a881e49ac65a72911b03cb152d628a3aad8df0f5bc476132fc87ceb33b0e"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/vsai.01.2.mp3",
+     "text": "sẽ đấu với máy nhé. Cố lên!",
+     "sha256": "e5f584e80aeba90227b8ca37b0b65a54755194a0f90bcea478db9eae353ad160"
+    }
+   ]
+  },
+  {
+   "id": "vsai.02",
+   "situation": "vs_ai",
+   "voice": "nam",
+   "text": "{name} đấu với 5Row AI! Ai muốn vào thay máy thì leo lên hạng một nha.",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/vsai.02.mp3",
+     "text": "đấu với 5Row AI! Ai muốn vào thay máy thì leo lên hạng một nha.",
+     "sha256": "9dbbd39b20442b698e6cfeb42a365e27a11290b3bc78417836862c1221c52022"
+    }
+   ]
+  },
+  {
+   "id": "vsai.03",
+   "situation": "vs_ai",
+   "voice": "nu",
+   "text": "Ván này {name} đánh với máy. Thắng được máy là xịn lắm đó!",
+   "seq": [
+    {
+     "file": "nu/vsai.03.1.mp3",
+     "text": "Ván này",
+     "sha256": "0f3b99d3a3bacac51aadd8454b66ddc4ed209b19427d69bbae020ea0cbad7cbc"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/vsai.03.2.mp3",
+     "text": "đánh với máy. Thắng được máy là xịn lắm đó!",
+     "sha256": "dedf1e361d687ececf7f16f54a78325383d44a8cb209d17043da88702c3d8c0d"
+    }
+   ]
+  },
+  {
+   "id": "vsai.04",
+   "situation": "vs_ai",
+   "voice": "nam",
+   "text": "Máy vào sân! {name} thử sức với 5Row AI nào.",
+   "seq": [
+    {
+     "file": "nam/vsai.04.1.mp3",
+     "text": "Máy vào sân!",
+     "sha256": "761b304e1c66c5fbf9bfc077beb432679f353bfe12c017a91491b8e0907ff315"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/vsai.04.2.mp3",
+     "text": "thử sức với 5Row AI nào.",
+     "sha256": "ab08c744c93201a0f7db99e99a4cdf0144c0693479fd3cff1098f9202098d082"
+    }
+   ]
+  },
+  {
+   "id": "champ.01",
+   "situation": "champion_stays",
+   "voice": "nam",
+   "text": "{o} giữ ghế nhà vua! Người thách đấu là {x}, đi trước nhé.",
+   "seq": [
+    {
+     "slot": "o"
+    },
+    {
+     "file": "nam/champ.01.1.mp3",
+     "text": "giữ ghế nhà vua! Người thách đấu là",
+     "sha256": "930f5be4159174265c753ab1f5b2e96789d2b271ff8ee04a6f4a61c25facc4c5"
+    },
+    {
+     "slot": "x"
+    },
+    {
+     "file": "nam/champ.01.2.mp3",
+     "text": "đi trước nhé.",
+     "sha256": "e9e97493086bcefa136d6b5d51c37c41c8d790437b0baa6a13cce8c5e5a610b3"
+    }
+   ]
+  },
+  {
+   "id": "champ.02",
+   "situation": "champion_stays",
+   "voice": "nu",
+   "text": "Nhà vô địch {o} ở lại bảo vệ ngôi vương. {x} vào thách đấu!",
+   "seq": [
+    {
+     "file": "nu/champ.02.1.mp3",
+     "text": "Nhà vô địch",
+     "sha256": "6f7c3f42da9f09d1022da26b3bbdb85a837052a8b1bcce6b9dafb26effa5df02"
+    },
+    {
+     "slot": "o"
+    },
+    {
+     "file": "nu/champ.02.2.mp3",
+     "text": "ở lại bảo vệ ngôi vương.",
+     "sha256": "57a39e07d4b29adda901f9a1a60a1b0d911f78770295c7ade557ceb31e44a3d2"
+    },
+    {
+     "slot": "x"
+    },
+    {
+     "file": "nu/champ.02.3.mp3",
+     "text": "vào thách đấu!",
+     "sha256": "44d92e3f1bc43eb3c990f8fb7145c3825f5f89f60a9c995ed12ac1e3d7e275b2"
+    }
+   ]
+  },
+  {
+   "id": "champ.03",
+   "situation": "champion_stays",
+   "voice": "nam",
+   "text": "{o} vẫn ngồi đó chờ đối thủ. {x}, hạ được không nào?",
+   "seq": [
+    {
+     "slot": "o"
+    },
+    {
+     "file": "nam/champ.03.1.mp3",
+     "text": "vẫn ngồi đó chờ đối thủ.",
+     "sha256": "69aaae9fe8b964f9c5ed9c702c677b11db2f62a31a42880704fe5cd17b75d78d"
+    },
+    {
+     "slot": "x"
+    },
+    {
+     "file": "nam/champ.03.2.mp3",
+     "text": "hạ được không nào?",
+     "sha256": "0a71d0bfee214982042a48891a0177a5c465f64e6dd244aa01ea967936e8c4db"
+    }
+   ]
+  },
+  {
+   "id": "champ.04",
+   "situation": "champion_stays",
+   "voice": "nu",
+   "text": "Thắng thì ở lại! {o} đấu tiếp với {x}, X đi trước.",
+   "seq": [
+    {
+     "file": "nu/champ.04.1.mp3",
+     "text": "Thắng thì ở lại!",
+     "sha256": "9e70e9ce2e4c4efa802bae4d50da51bbaa5623891d2ae93cf9419ac69329f28a"
+    },
+    {
+     "slot": "o"
+    },
+    {
+     "file": "nu/champ.04.2.mp3",
+     "text": "đấu tiếp với",
+     "sha256": "84f9471c3f2bf4e37e01dbe9b209b680fed364909e359c0092777892162461fd"
+    },
+    {
+     "slot": "x"
+    },
+    {
+     "file": "nu/champ.04.3.mp3",
+     "text": "X đi trước.",
+     "sha256": "c6b7f85f99448e4a4cca88fb778cf6f904dbf7ccf93d4d477f3844c9fe30a866"
+    }
+   ]
+  },
+  {
+   "id": "champ.05",
+   "situation": "champion_stays",
+   "voice": "nam",
+   "text": "{x} lên thách đấu {o}! Xem ai mới là cao thủ nào.",
+   "seq": [
+    {
+     "slot": "x"
+    },
+    {
+     "file": "nam/champ.05.1.mp3",
+     "text": "lên thách đấu",
+     "sha256": "810b35eca79479a13ba44487bcc823ec893c69eb759e05cd98de7bc587a9d472"
+    },
+    {
+     "slot": "o"
+    },
+    {
+     "file": "nam/champ.05.2.mp3",
+     "text": "Xem ai mới là cao thủ nào.",
+     "sha256": "ed6f848d5dd0b8da765ebb4f4783192315e0b72e34506b3f507b6e375d9b69c0"
+    }
+   ]
+  },
+  {
+   "id": "turn.01",
+   "situation": "your_turn",
+   "voice": "nu",
+   "text": "{name} ơi, tới lượt bạn rồi!",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/turn.01.mp3",
+     "text": "ơi, tới lượt bạn rồi!",
+     "sha256": "7fd98bfef6d3909946d6199420bf2598f59de9712b8f74dd8fa372e45778fd83"
+    }
+   ]
+  },
+  {
+   "id": "turn.02",
+   "situation": "your_turn",
+   "voice": "nu",
+   "text": "Mời {name} đánh nước tiếp theo.",
+   "seq": [
+    {
+     "file": "nu/turn.02.1.mp3",
+     "text": "Mời",
+     "sha256": "8a3b60314e05378c9bbaa208fcbebaaa7159e5ec0dad77bb14e1d452efc6ea84"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/turn.02.2.mp3",
+     "text": "đánh nước tiếp theo.",
+     "sha256": "d2fb7b64c7da81b5fba267ed520bedbebc8c3b111be43673d51994b4d6fbc6f1"
+    }
+   ]
+  },
+  {
+   "id": "turn.03",
+   "situation": "your_turn",
+   "voice": "nu",
+   "text": "Tới lượt X rồi, đánh đi nào!",
+   "seq": [
+    {
+     "file": "nu/turn.03.mp3",
+     "text": "Tới lượt X rồi, đánh đi nào!",
+     "sha256": "3dbf8c12c245989e445a3a4f9b8a5a5c38f70773ad696f2c4f46c41720948a5e"
+    }
+   ]
+  },
+  {
+   "id": "turn.04",
+   "situation": "your_turn",
+   "voice": "nu",
+   "text": "Bên X ơi, bạn chọn ô nào đây?",
+   "seq": [
+    {
+     "file": "nu/turn.04.mp3",
+     "text": "Bên X ơi, bạn chọn ô nào đây?",
+     "sha256": "cc7374183db99c8ce2ebe9b56658174cb46836b46e58d8e36349274cb262e4ac"
+    }
+   ]
+  },
+  {
+   "id": "turn.05",
+   "situation": "your_turn",
+   "voice": "nam",
+   "text": "{name} ơi, tới lượt bạn!",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/turn.05.mp3",
+     "text": "ơi, tới lượt bạn!",
+     "sha256": "d05b539330021bf6b9af1fae8442744ec8bcbb5044e42ac53ed417c1eae5b1ec"
+    }
+   ]
+  },
+  {
+   "id": "turn.06",
+   "situation": "your_turn",
+   "voice": "nam",
+   "text": "Mời {name} ra quân.",
+   "seq": [
+    {
+     "file": "nam/turn.06.1.mp3",
+     "text": "Mời",
+     "sha256": "1d121264ad3cb036d6ddfb30011fa9c2d1df38fb8b215dfca6dd8d7fc441d4c8"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/turn.06.2.mp3",
+     "text": "ra quân.",
+     "sha256": "d71e1ac35a6c2a04365f95a1e3490c47971f4f5aa88d5a0eca654233e267783e"
+    }
+   ]
+  },
+  {
+   "id": "turn.07",
+   "situation": "your_turn",
+   "voice": "nam",
+   "text": "Tới lượt O, comment tọa độ để đánh nhé.",
+   "seq": [
+    {
+     "file": "nam/turn.07.mp3",
+     "text": "Tới lượt O, comment tọa độ để đánh nhé.",
+     "sha256": "885ae5d91e1ab055458006d449c99af71e20d80c76556ae250ed8aba4d35ba02"
+    }
+   ]
+  },
+  {
+   "id": "turn.08",
+   "situation": "your_turn",
+   "voice": "nam",
+   "text": "Bên O đâu rồi, đánh tiếp nào!",
+   "seq": [
+    {
+     "file": "nam/turn.08.mp3",
+     "text": "Bên O đâu rồi, đánh tiếp nào!",
+     "sha256": "1ad45fb3f446079c804f10b1be4b0d0dd0ef6c64ecccf0dddc4c5f9327a1b375"
+    }
+   ]
+  },
+  {
+   "id": "move.01",
+   "situation": "move_played",
+   "voice": "nu",
+   "text": "X đánh {cell}.",
+   "seq": [
+    {
+     "file": "nu/move.01.mp3",
+     "text": "X đánh",
+     "sha256": "c6d00cdde4f6031dcfa76f843cb192c4b919e48a4e29cc9939ae64878f62bc2c"
+    },
+    {
+     "slot": "cell"
+    }
+   ]
+  },
+  {
+   "id": "move.02",
+   "situation": "move_played",
+   "voice": "nu",
+   "text": "Quân X vào {cell}.",
+   "seq": [
+    {
+     "file": "nu/move.02.mp3",
+     "text": "Quân X vào",
+     "sha256": "abfa8c8fc32b960af8fcc02fa31e1ba2f8ff8b1f8a16ab2422f20973daad8967"
+    },
+    {
+     "slot": "cell"
+    }
+   ]
+  },
+  {
+   "id": "move.03",
+   "situation": "move_played",
+   "voice": "nu",
+   "text": "Vừa đánh {cell}.",
+   "seq": [
+    {
+     "file": "nu/move.03.mp3",
+     "text": "Vừa đánh",
+     "sha256": "349c1920046aa1ad5670c32aa143a1b5f1a455662895c99f244d19ab990a4f11"
+    },
+    {
+     "slot": "cell"
+    }
+   ]
+  },
+  {
+   "id": "move.04",
+   "situation": "move_played",
+   "voice": "nam",
+   "text": "O đánh {cell}.",
+   "seq": [
+    {
+     "file": "nam/move.04.mp3",
+     "text": "O đánh",
+     "sha256": "4dd2caf6e8e21c76ac39269c3903a6c69da4ffc39ebbd9c536974a077f4ca60d"
+    },
+    {
+     "slot": "cell"
+    }
+   ]
+  },
+  {
+   "id": "move.05",
+   "situation": "move_played",
+   "voice": "nam",
+   "text": "Quân O vào {cell}.",
+   "seq": [
+    {
+     "file": "nam/move.05.mp3",
+     "text": "Quân O vào",
+     "sha256": "5206f8d14277df399e93cc578643e9f49e9c467067cfb232f52e99f976ce142d"
+    },
+    {
+     "slot": "cell"
+    }
+   ]
+  },
+  {
+   "id": "move.06",
+   "situation": "move_played",
+   "voice": "nam",
+   "text": "Nước đi {cell}.",
+   "seq": [
+    {
+     "file": "nam/move.06.mp3",
+     "text": "Nước đi",
+     "sha256": "2053e0f96f952baa88a8d9bbe2f6031daf98fcccaba84debb738caa08df59d39"
+    },
+    {
+     "slot": "cell"
+    }
+   ]
+  },
+  {
+   "id": "invalid.01",
+   "situation": "invalid_move",
+   "voice": "nu",
+   "text": "Tọa độ chưa đúng rồi, thử kiểu H8 nhé.",
+   "seq": [
+    {
+     "file": "nu/invalid.01.mp3",
+     "text": "Tọa độ chưa đúng rồi, thử kiểu H8 nhé.",
+     "sha256": "0d6e5a0721c9f19493d255e0cb06aeabebae53c2469cd988cf81b7497d88526f"
+    }
+   ]
+  },
+  {
+   "id": "invalid.02",
+   "situation": "invalid_move",
+   "voice": "nu",
+   "text": "Ô này không có trên bàn cờ, chọn ô khác nha.",
+   "seq": [
+    {
+     "file": "nu/invalid.02.mp3",
+     "text": "Ô này không có trên bàn cờ, chọn ô khác nha.",
+     "sha256": "9dba36e0e2ad6a4c7229b2adddeb50f071c2035bc3381eb7b6c652b7c6ec49af"
+    }
+   ]
+  },
+  {
+   "id": "invalid.03",
+   "situation": "invalid_move",
+   "voice": "nam",
+   "text": "Tọa độ không hợp lệ, gõ chữ rồi số, ví dụ H8 nhé.",
+   "seq": [
+    {
+     "file": "nam/invalid.03.mp3",
+     "text": "Tọa độ không hợp lệ, gõ chữ rồi số, ví dụ H8 nhé.",
+     "sha256": "1d003e63acd02aa459f6af4f4e6feb546fa18d6440d4fe2aa4c34392a41a5cb6"
+    }
+   ]
+  },
+  {
+   "id": "invalid.04",
+   "situation": "invalid_move",
+   "voice": "nam",
+   "text": "Không tìm thấy ô đó, kiểm tra lại giúp mình nha.",
+   "seq": [
+    {
+     "file": "nam/invalid.04.mp3",
+     "text": "Không tìm thấy ô đó, kiểm tra lại giúp mình nha.",
+     "sha256": "bbafde49fdf103a807731df4573f4eaaa421afc85f044e50b98fb679ba3d5449"
+    }
+   ]
+  },
+  {
+   "id": "taken.01",
+   "situation": "cell_taken",
+   "voice": "nu",
+   "text": "Ô đó có quân rồi, chọn ô khác nha!",
+   "seq": [
+    {
+     "file": "nu/taken.01.mp3",
+     "text": "Ô đó có quân rồi, chọn ô khác nha!",
+     "sha256": "3ebf3b242eef773e0e6f96edf00eb0c748a8673a354a98c6df70716bd985beaf"
+    }
+   ]
+  },
+  {
+   "id": "taken.02",
+   "situation": "cell_taken",
+   "voice": "nu",
+   "text": "{cell} đã có người đánh, thử ô khác nhé.",
+   "seq": [
+    {
+     "slot": "cell"
+    },
+    {
+     "file": "nu/taken.02.mp3",
+     "text": "đã có người đánh, thử ô khác nhé.",
+     "sha256": "1ef9cc1a4575e6a062acb9611a3e899fb1635ee4c4e6329df8e18f45295edf75"
+    }
+   ]
+  },
+  {
+   "id": "taken.03",
+   "situation": "cell_taken",
+   "voice": "nam",
+   "text": "Ô này có quân rồi bạn ơi!",
+   "seq": [
+    {
+     "file": "nam/taken.03.mp3",
+     "text": "Ô này có quân rồi bạn ơi!",
+     "sha256": "f732246a6346dc08ae236f009d705edaa7df166485d05ce982ab394bfd19e103"
+    }
+   ]
+  },
+  {
+   "id": "taken.04",
+   "situation": "cell_taken",
+   "voice": "nam",
+   "text": "{cell} có quân rồi, đổi ô khác nha.",
+   "seq": [
+    {
+     "slot": "cell"
+    },
+    {
+     "file": "nam/taken.04.mp3",
+     "text": "có quân rồi, đổi ô khác nha.",
+     "sha256": "a98a0bfd021f0a22c07289ffd2b4e397cf37891f18a2a2c410c591c739959281"
+    }
+   ]
+  },
+  {
+   "id": "notturn.01",
+   "situation": "not_your_turn",
+   "voice": "nu",
+   "text": "Chưa tới lượt bạn đâu, đợi chút nha!",
+   "seq": [
+    {
+     "file": "nu/notturn.01.mp3",
+     "text": "Chưa tới lượt bạn đâu, đợi chút nha!",
+     "sha256": "c3913561f75edc7e9266d256a1c54691e52cbf6317f2af4785a8736acabff80d"
+    }
+   ]
+  },
+  {
+   "id": "notturn.02",
+   "situation": "not_your_turn",
+   "voice": "nu",
+   "text": "Bình tĩnh nào, đối thủ đang suy nghĩ.",
+   "seq": [
+    {
+     "file": "nu/notturn.02.mp3",
+     "text": "Bình tĩnh nào, đối thủ đang suy nghĩ.",
+     "sha256": "00120b5cc91b951505d68e88f435b2b8aca8e183f3a13a3d19372c3d85f31078"
+    }
+   ]
+  },
+  {
+   "id": "notturn.03",
+   "situation": "not_your_turn",
+   "voice": "nam",
+   "text": "Khoan đã, chưa tới lượt bạn nhé.",
+   "seq": [
+    {
+     "file": "nam/notturn.03.mp3",
+     "text": "Khoan đã, chưa tới lượt bạn nhé.",
+     "sha256": "eaf1592922da3495c4210499f607959c5114cda1e43ff4204d45cc60cd3cba01"
+    }
+   ]
+  },
+  {
+   "id": "notturn.04",
+   "situation": "not_your_turn",
+   "voice": "nam",
+   "text": "Đợi đối thủ đánh xong đã nha!",
+   "seq": [
+    {
+     "file": "nam/notturn.04.mp3",
+     "text": "Đợi đối thủ đánh xong đã nha!",
+     "sha256": "c5e4592a434713a7dd9fa2806425bde327f378c2ecb224eb34118c91dd999c38"
+    }
+   ]
+  },
+  {
+   "id": "warn.01",
+   "situation": "timeout_warn",
+   "voice": "nu",
+   "text": "{name} ơi, sắp hết giờ rồi, đánh nhanh lên!",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/warn.01.mp3",
+     "text": "ơi, sắp hết giờ rồi, đánh nhanh lên!",
+     "sha256": "c27316b0a510413f92ad135a9a08b35b5432415bdc0cade6abd6c37606526d0b"
+    }
+   ]
+  },
+  {
+   "id": "warn.02",
+   "situation": "timeout_warn",
+   "voice": "nu",
+   "text": "Chỉ còn vài giây thôi, nhanh tay nào!",
+   "seq": [
+    {
+     "file": "nu/warn.02.mp3",
+     "text": "Chỉ còn vài giây thôi, nhanh tay nào!",
+     "sha256": "6c04019f7953e03003864b4b1e7f17612f293439e1a9307a712785c3bb06de81"
+    }
+   ]
+  },
+  {
+   "id": "warn.03",
+   "situation": "timeout_warn",
+   "voice": "nam",
+   "text": "{name}, sắp hết giờ đó!",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/warn.03.mp3",
+     "text": "sắp hết giờ đó!",
+     "sha256": "933b10180b7b7fc7ca2ef9877f462003cb6552cb3b35f9f40a83a9c9c16fdac5"
+    }
+   ]
+  },
+  {
+   "id": "warn.04",
+   "situation": "timeout_warn",
+   "voice": "nam",
+   "text": "Đồng hồ sắp hết rồi, đánh ngay đi bạn ơi!",
+   "seq": [
+    {
+     "file": "nam/warn.04.mp3",
+     "text": "Đồng hồ sắp hết rồi, đánh ngay đi bạn ơi!",
+     "sha256": "f67aa9516701391ba6bebfc0bdc882bacb92bb6629027ae9b967e34c28d156c6"
+    }
+   ]
+  },
+  {
+   "id": "tlose.01",
+   "situation": "timeout_loss",
+   "voice": "nu",
+   "text": "Hết giờ! {name} chưa kịp đánh rồi.",
+   "seq": [
+    {
+     "file": "nu/tlose.01.1.mp3",
+     "text": "Hết giờ!",
+     "sha256": "9fdc0066785ae480e2aa094bc1da3bae03a2eb42ef5abaf76e10ef164eadca61"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/tlose.01.2.mp3",
+     "text": "chưa kịp đánh rồi.",
+     "sha256": "d292d680cd88b33d18d3494871e481530bf89ef5025c90b6e6a26c2a75ee8fc9"
+    }
+   ]
+  },
+  {
+   "id": "tlose.02",
+   "situation": "timeout_loss",
+   "voice": "nu",
+   "text": "Ôi, {name} để hết giờ mất rồi.",
+   "seq": [
+    {
+     "file": "nu/tlose.02.1.mp3",
+     "text": "Ôi,",
+     "sha256": "02e8f04910e64c3779008290551bd7bb1639a9e9b1d528f0a4cebbbe9064dccd"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/tlose.02.2.mp3",
+     "text": "để hết giờ mất rồi.",
+     "sha256": "cc2899a289f2f435d2fb13dc48c864cc91fd3e5a29aa55bd8991a94d41102c19"
+    }
+   ]
+  },
+  {
+   "id": "tlose.03",
+   "situation": "timeout_loss",
+   "voice": "nam",
+   "text": "Hết thời gian! {name} bị xử thua ván này.",
+   "seq": [
+    {
+     "file": "nam/tlose.03.1.mp3",
+     "text": "Hết thời gian!",
+     "sha256": "a277600a545f29a76b5009e595a45dac2e94eb6305734392b49fe8d952570092"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/tlose.03.2.mp3",
+     "text": "bị xử thua ván này.",
+     "sha256": "a808e563e0d9e4e2d593621177083d991708ac2fa72f5a3dd756cc4e6286bec4"
+    }
+   ]
+  },
+  {
+   "id": "tlose.04",
+   "situation": "timeout_loss",
+   "voice": "nam",
+   "text": "Tiếc quá, {name} hết giờ rồi.",
+   "seq": [
+    {
+     "file": "nam/tlose.04.1.mp3",
+     "text": "Tiếc quá,",
+     "sha256": "5fc56f6bfadf4123e199a72986cbd26d722c581bebb04866c21f7aabf87149d2"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/tlose.04.2.mp3",
+     "text": "hết giờ rồi.",
+     "sha256": "4a8b067200b67209701c7c0a96ba75d5bd398f2e4375cc4d3bd7b0c13a3b9ce9"
+    }
+   ]
+  },
+  {
+   "id": "win.01",
+   "situation": "win",
+   "voice": "nu",
+   "text": "Chúc mừng {name} chiến thắng!",
+   "seq": [
+    {
+     "file": "nu/win.01.1.mp3",
+     "text": "Chúc mừng",
+     "sha256": "075fa40f68f1684d4211d232c12c3f0d5c1377092b4cbe77143a2e65f941bf9e"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/win.01.2.mp3",
+     "text": "chiến thắng!",
+     "sha256": "c6e7f6ecc510ba6d638c2638744490f73ea22431fb955d4f94fc3ad8d01b7bdc"
+    }
+   ]
+  },
+  {
+   "id": "win.02",
+   "situation": "win",
+   "voice": "nu",
+   "text": "{name} thắng rồi! Quá đỉnh!",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/win.02.mp3",
+     "text": "thắng rồi! Quá đỉnh!",
+     "sha256": "737f6e28b7cd2d27a5bb7bbabde2afdea32e20091eab75277ab4f1ec3a1abaec"
+    }
+   ]
+  },
+  {
+   "id": "win.03",
+   "situation": "win",
+   "voice": "nu",
+   "text": "Xuất sắc! {name} giành chiến thắng ván này.",
+   "seq": [
+    {
+     "file": "nu/win.03.1.mp3",
+     "text": "Xuất sắc!",
+     "sha256": "27e69507b7b1e91722c0eeedf7c19712a12d5e5b56c027090276de914de81e0a"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/win.03.2.mp3",
+     "text": "giành chiến thắng ván này.",
+     "sha256": "3f20c2485a7220ecfd2b8c8a6bd62aec67136fee5f39acd9ae2d05e7bda2676f"
+    }
+   ]
+  },
+  {
+   "id": "win.04",
+   "situation": "win",
+   "voice": "nam",
+   "text": "{name} thắng! Mọi người thả tim chúc mừng nào!",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/win.04.mp3",
+     "text": "thắng! Mọi người thả tim chúc mừng nào!",
+     "sha256": "2927c03e6df32872888a425cc6fd1eba75aa6a9c2a30970fbe752b7422332161"
+    }
+   ]
+  },
+  {
+   "id": "win.05",
+   "situation": "win",
+   "voice": "nam",
+   "text": "Chiến thắng thuộc về {name}!",
+   "seq": [
+    {
+     "file": "nam/win.05.mp3",
+     "text": "Chiến thắng thuộc về",
+     "sha256": "290f480a3f64a0100e966016bc35c506b504e2fc8f5803b933c1e3bff8f8db8e"
+    },
+    {
+     "slot": "name"
+    }
+   ]
+  },
+  {
+   "id": "win.06",
+   "situation": "win",
+   "voice": "nam",
+   "text": "Đỉnh quá {name}! Xin một tràng pháo tay nào.",
+   "seq": [
+    {
+     "file": "nam/win.06.1.mp3",
+     "text": "Đỉnh quá",
+     "sha256": "42327744a28680cda25c91d0a31b0ac4d9ccc932e9eaff9bc0f5dde34a016b29"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/win.06.2.mp3",
+     "text": "Xin một tràng pháo tay nào.",
+     "sha256": "0fc8894332c8c7ba58dad6d14316e10a2fe5966a4ad02533a13438e91b91461d"
+    }
+   ]
+  },
+  {
+   "id": "lose.01",
+   "situation": "lose",
+   "voice": "nu",
+   "text": "{name} chơi hay lắm, ván sau gỡ lại nha!",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/lose.01.mp3",
+     "text": "chơi hay lắm, ván sau gỡ lại nha!",
+     "sha256": "7f72c60f2fc089a8b874e19a95126f7534930006d766cac82de2cbf0168974a2"
+    }
+   ]
+  },
+  {
+   "id": "lose.02",
+   "situation": "lose",
+   "voice": "nu",
+   "text": "Không sao {name} ơi, leo lại hạng một để phục thù nhé.",
+   "seq": [
+    {
+     "file": "nu/lose.02.1.mp3",
+     "text": "Không sao",
+     "sha256": "69d9081857eed9d748e32d415592dfbcb03c3233d94a2975bb03ddd156a31b7f"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/lose.02.2.mp3",
+     "text": "ơi, leo lại hạng một để phục thù nhé.",
+     "sha256": "d1fa0b0a65025f10e832aaad1ca48262dd7d3cc6577561ca91e2308e4eb4cd87"
+    }
+   ]
+  },
+  {
+   "id": "lose.03",
+   "situation": "lose",
+   "voice": "nam",
+   "text": "{name} đừng buồn, thua keo này ta bày keo khác!",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/lose.03.mp3",
+     "text": "đừng buồn, thua keo này ta bày keo khác!",
+     "sha256": "5c65b380bd2acf9eae404c68a67c992c5bbe35e29559f3cde48264834ffdab40"
+    }
+   ]
+  },
+  {
+   "id": "lose.04",
+   "situation": "lose",
+   "voice": "nam",
+   "text": "Cảm ơn {name} đã chiến hết mình, thả tim leo hạng để đánh tiếp nha.",
+   "seq": [
+    {
+     "file": "nam/lose.04.1.mp3",
+     "text": "Cảm ơn",
+     "sha256": "d5b3b63ec56e0a2528f52d7b02039b5c7eecae8cef90b91e3652dcdb2bfb4c66"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/lose.04.2.mp3",
+     "text": "đã chiến hết mình, thả tim leo hạng để đánh tiếp nha.",
+     "sha256": "eb33fc4e81fa9c736939a122b54cdff4b7f841774badcb5b0df0a6329f545f2e"
+    }
+   ]
+  },
+  {
+   "id": "draw.01",
+   "situation": "draw",
+   "voice": "nam",
+   "text": "Hòa rồi! Hai bạn ngang tài ngang sức.",
+   "seq": [
+    {
+     "file": "nam/draw.01.mp3",
+     "text": "Hòa rồi! Hai bạn ngang tài ngang sức.",
+     "sha256": "a0c45c49da10a4224da26c02f01ba8bee3f695bd824398e253f9a138fa4519be"
+    }
+   ]
+  },
+  {
+   "id": "draw.02",
+   "situation": "draw",
+   "voice": "nu",
+   "text": "Kết quả hòa! Cả hai đều chơi rất chắc.",
+   "seq": [
+    {
+     "file": "nu/draw.02.mp3",
+     "text": "Kết quả hòa! Cả hai đều chơi rất chắc.",
+     "sha256": "4465633ae301d245a4ad51463406e6b7915518017fdaa79c4f4e405f2aaf952b"
+    }
+   ]
+  },
+  {
+   "id": "draw.03",
+   "situation": "draw",
+   "voice": "nam",
+   "text": "Bất phân thắng bại! Ván sau phân định nhé.",
+   "seq": [
+    {
+     "file": "nam/draw.03.mp3",
+     "text": "Bất phân thắng bại! Ván sau phân định nhé.",
+     "sha256": "a0061da52a51e8083e8ed694836ab22bc3462e09f9d8edda50befbe7a4598865"
+    }
+   ]
+  },
+  {
+   "id": "draw.04",
+   "situation": "draw",
+   "voice": "nu",
+   "text": "Hòa nhau rồi, gay cấn thật!",
+   "seq": [
+    {
+     "file": "nu/draw.04.mp3",
+     "text": "Hòa nhau rồi, gay cấn thật!",
+     "sha256": "e8d0bb99ea190156d685a232ed9cc1a3ea030e8880d6bc7d5695838410a6aca1"
+    }
+   ]
+  },
+  {
+   "id": "like.01",
+   "situation": "thanks_like",
+   "voice": "nu",
+   "text": "Cảm ơn {names} đã thả tim nha!",
+   "seq": [
+    {
+     "file": "nu/like.01.1.mp3",
+     "text": "Cảm ơn",
+     "sha256": "8148aa8cc5426bbd7cc06435f89f63d2efe25fb92e13a91f54cb4bba326c50ef"
+    },
+    {
+     "slot": "names"
+    },
+    {
+     "file": "nu/like.01.2.mp3",
+     "text": "đã thả tim nha!",
+     "sha256": "f1ce3b6a7c1aff664c8b8493c1c6bd4d0dab2a1aa6b8d8525f10c1c7d26869e6"
+    }
+   ]
+  },
+  {
+   "id": "like.02",
+   "situation": "thanks_like",
+   "voice": "nam",
+   "text": "Tim bay đầy màn hình, cảm ơn {names}!",
+   "seq": [
+    {
+     "file": "nam/like.02.mp3",
+     "text": "Tim bay đầy màn hình, cảm ơn",
+     "sha256": "8e8f9104d99798cda35ab43efac340cf68b8131753e1aef55cba2875f00453a5"
+    },
+    {
+     "slot": "names"
+    }
+   ]
+  },
+  {
+   "id": "like.03",
+   "situation": "thanks_like",
+   "voice": "nu",
+   "text": "{names}, cảm ơn những trái tim nhé!",
+   "seq": [
+    {
+     "slot": "names"
+    },
+    {
+     "file": "nu/like.03.mp3",
+     "text": "cảm ơn những trái tim nhé!",
+     "sha256": "b7bd42c89887d9b81b6c792d6ceec95697ae5010c07fc0d192ba670906477117"
+    }
+   ]
+  },
+  {
+   "id": "like.04",
+   "situation": "thanks_like",
+   "voice": "nam",
+   "text": "Cảm ơn {names} đã thả tim ủng hộ!",
+   "seq": [
+    {
+     "file": "nam/like.04.1.mp3",
+     "text": "Cảm ơn",
+     "sha256": "ae1a1ba29c281beb6b5773d34ace53b9a1ae30282c96fee75b22674e5cbdeaa2"
+    },
+    {
+     "slot": "names"
+    },
+    {
+     "file": "nam/like.04.2.mp3",
+     "text": "đã thả tim ủng hộ!",
+     "sha256": "71ff4745852ed7f2ab44a7942e335d9504de875093d75b1795e24ef5d0795d46"
+    }
+   ]
+  },
+  {
+   "id": "like.05",
+   "situation": "thanks_like",
+   "voice": "nu",
+   "text": "Thả tim là được cộng điểm đó, cảm ơn {names}!",
+   "seq": [
+    {
+     "file": "nu/like.05.mp3",
+     "text": "Thả tim là được cộng điểm đó, cảm ơn",
+     "sha256": "71fa81373ad34e762fbd4f1f2a0ca6fe203185ab194601820fba1461d2d5e12f"
+    },
+    {
+     "slot": "names"
+    }
+   ]
+  },
+  {
+   "id": "like.06",
+   "situation": "thanks_like",
+   "voice": "nam",
+   "text": "Nhận được tim của {names} rồi, cảm ơn nhiều!",
+   "seq": [
+    {
+     "file": "nam/like.06.1.mp3",
+     "text": "Nhận được tim của",
+     "sha256": "37809d35c765dfe6a9b8b465ee6f61449f9b3a0e97053d1a105758926cbfef2d"
+    },
+    {
+     "slot": "names"
+    },
+    {
+     "file": "nam/like.06.2.mp3",
+     "text": "rồi, cảm ơn nhiều!",
+     "sha256": "b241af54e9f6fb4d0ce3790d683a8a4fe8fc684257a1131c9369cb6525ba22cb"
+    }
+   ]
+  },
+  {
+   "id": "like.07",
+   "situation": "thanks_like",
+   "voice": "nam",
+   "text": "Cảm ơn cả nhà đã thả tim liên tục nha!",
+   "seq": [
+    {
+     "file": "nam/like.07.mp3",
+     "text": "Cảm ơn cả nhà đã thả tim liên tục nha!",
+     "sha256": "b45fdc1ed566764cf0def46acbd68bbd6c298d8668164b6a986592c11e221280"
+    }
+   ]
+  },
+  {
+   "id": "like.08",
+   "situation": "thanks_like",
+   "voice": "nu",
+   "text": "Tim nhiều quá, cảm ơn mọi người!",
+   "seq": [
+    {
+     "file": "nu/like.08.mp3",
+     "text": "Tim nhiều quá, cảm ơn mọi người!",
+     "sha256": "ea02ec32fc6a33d1ef9126dbfdc58495c27de6760565491262def6216e9c7794"
+    }
+   ]
+  },
+  {
+   "id": "share.01",
+   "situation": "thanks_share",
+   "voice": "nam",
+   "text": "Cảm ơn {names} đã chia sẻ live!",
+   "seq": [
+    {
+     "file": "nam/share.01.1.mp3",
+     "text": "Cảm ơn",
+     "sha256": "57e0d2f9e4fed9690129513ef1c51e9d62939a7eedc20e49a2890c423fcf7ab7"
+    },
+    {
+     "slot": "names"
+    },
+    {
+     "file": "nam/share.01.2.mp3",
+     "text": "đã chia sẻ live!",
+     "sha256": "35791b9452e9fe7971cb3f6590b64c60448d63a6b5381ae18e121e1352fba263"
+    }
+   ]
+  },
+  {
+   "id": "share.02",
+   "situation": "thanks_share",
+   "voice": "nu",
+   "text": "{names} vừa chia sẻ live, cảm ơn nhiều nha!",
+   "seq": [
+    {
+     "slot": "names"
+    },
+    {
+     "file": "nu/share.02.mp3",
+     "text": "vừa chia sẻ live, cảm ơn nhiều nha!",
+     "sha256": "9b7bd8a576c99df897f5ab5cda321d6e9f62b6b7f6495e35a8045d9094b43ac3"
+    }
+   ]
+  },
+  {
+   "id": "share.03",
+   "situation": "thanks_share",
+   "voice": "nam",
+   "text": "Cảm ơn {names} đã lan tỏa phiên live này!",
+   "seq": [
+    {
+     "file": "nam/share.03.1.mp3",
+     "text": "Cảm ơn",
+     "sha256": "cd2930cc04d0909b283d70578be0fb99380e3351f75e4894e18aa2dedfbce97c"
+    },
+    {
+     "slot": "names"
+    },
+    {
+     "file": "nam/share.03.2.mp3",
+     "text": "đã lan tỏa phiên live này!",
+     "sha256": "a614c584553ff3075c4ddedf46598e117f731a3eda3b9f76fdbb1b5bee06286a"
+    }
+   ]
+  },
+  {
+   "id": "share.04",
+   "situation": "thanks_share",
+   "voice": "nu",
+   "text": "Chia sẻ là được cộng điểm leo hạng, cảm ơn {names} nhé!",
+   "seq": [
+    {
+     "file": "nu/share.04.1.mp3",
+     "text": "Chia sẻ là được cộng điểm leo hạng, cảm ơn",
+     "sha256": "bde391f7ef7336ee9b38d25aaa40549d8ea8b69ba06f77294dc508a40a1e007d"
+    },
+    {
+     "slot": "names"
+    },
+    {
+     "file": "nu/share.04.2.mp3",
+     "text": "nhé!",
+     "sha256": "aecff2b4aff109bc31899070734b4414cb67a9ac79d679d60fd2e30f5300bbe1"
+    }
+   ]
+  },
+  {
+   "id": "share.05",
+   "situation": "thanks_share",
+   "voice": "nam",
+   "text": "Cảm ơn mọi người đã chia sẻ live nha!",
+   "seq": [
+    {
+     "file": "nam/share.05.mp3",
+     "text": "Cảm ơn mọi người đã chia sẻ live nha!",
+     "sha256": "78b226020fbbd85d7f3a39ec5af8f44d72c0d2bd39fe10ee8b72f0137a9cf420"
+    }
+   ]
+  },
+  {
+   "id": "gift.01",
+   "situation": "thanks_gift",
+   "voice": "nu",
+   "text": "Cảm ơn {name} đã tặng quà! Điểm của bạn được cộng rồi nhé.",
+   "seq": [
+    {
+     "file": "nu/gift.01.1.mp3",
+     "text": "Cảm ơn",
+     "sha256": "2184fb0c556dd2215eb6b0ff1c00c8cd83bc18a1a3e12490fd4d876dd46232e7"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/gift.01.2.mp3",
+     "text": "đã tặng quà! Điểm của bạn được cộng rồi nhé.",
+     "sha256": "51ea7692c5973d458e3439aad770545f1a733f186a34c5d7a97d46f349af6f1b"
+    }
+   ]
+  },
+  {
+   "id": "gift.02",
+   "situation": "thanks_gift",
+   "voice": "nam",
+   "text": "Wow, quà từ {name}! Cảm ơn bạn nhiều nha!",
+   "seq": [
+    {
+     "file": "nam/gift.02.1.mp3",
+     "text": "Wow, quà từ",
+     "sha256": "866975f0aff4a0e02f98ef3f962f83ae7363c26019262df3e85dc15c6996390a"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/gift.02.2.mp3",
+     "text": "Cảm ơn bạn nhiều nha!",
+     "sha256": "f05e1daba60a3fc86134f9600b6093d81ca0238f1de3bdf893913998ec2bfebe"
+    }
+   ]
+  },
+  {
+   "id": "gift.03",
+   "situation": "thanks_gift",
+   "voice": "nu",
+   "text": "{name} tặng quà kìa! Cảm ơn bạn đã ủng hộ.",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/gift.03.mp3",
+     "text": "tặng quà kìa! Cảm ơn bạn đã ủng hộ.",
+     "sha256": "1136bf9fe84168821c2c2fd7613473224f97e462449f3b4364f1cda38859d2c8"
+    }
+   ]
+  },
+  {
+   "id": "gift.04",
+   "situation": "thanks_gift",
+   "voice": "nam",
+   "text": "Cảm ơn món quà của {name}, trân trọng lắm!",
+   "seq": [
+    {
+     "file": "nam/gift.04.1.mp3",
+     "text": "Cảm ơn món quà của",
+     "sha256": "a1ea109ad8dc7e9dcf746f2b52813e3a19cf7a2bb06c0ab93f532370813e936e"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/gift.04.2.mp3",
+     "text": "trân trọng lắm!",
+     "sha256": "0b16a8b4187f271f9cee23231db4365baa97427c20ca6da27a934afaaa4ef0d6"
+    }
+   ]
+  },
+  {
+   "id": "gift.05",
+   "situation": "thanks_gift",
+   "voice": "nu",
+   "text": "Quà tới rồi! Cảm ơn {name} nhiều nhé.",
+   "seq": [
+    {
+     "file": "nu/gift.05.1.mp3",
+     "text": "Quà tới rồi! Cảm ơn",
+     "sha256": "0fbe668bbc461f05f55a8fbfa1485b36d3d3e9295685b75b06592eff3a7035e0"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/gift.05.2.mp3",
+     "text": "nhiều nhé.",
+     "sha256": "59357ab98c13a0af4b1381c9ad0adff900daf922926a23354e584e54ac0350a1"
+    }
+   ]
+  },
+  {
+   "id": "follow.01",
+   "situation": "follow",
+   "voice": "nam",
+   "text": "Cảm ơn {name} đã follow kênh!",
+   "seq": [
+    {
+     "file": "nam/follow.01.1.mp3",
+     "text": "Cảm ơn",
+     "sha256": "13d4761d7c08b4326bb0ded99322217b3ef8153a8193c6e30ca81cf1e261bb82"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/follow.01.2.mp3",
+     "text": "đã follow kênh!",
+     "sha256": "ec90911635a15d345d404d795dbcfe689339f893bb79b19b444136a6770406e0"
+    }
+   ]
+  },
+  {
+   "id": "follow.02",
+   "situation": "follow",
+   "voice": "nu",
+   "text": "{name} vừa follow, chào mừng bạn vào nhà nha!",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/follow.02.mp3",
+     "text": "vừa follow, chào mừng bạn vào nhà nha!",
+     "sha256": "1daa23b88cac28fb9b63472de143cf6446087e5eb100f7d7c10504a33ff3973e"
+    }
+   ]
+  },
+  {
+   "id": "follow.03",
+   "situation": "follow",
+   "voice": "nam",
+   "text": "Cảm ơn {name} đã theo dõi, ở lại đánh vài ván nhé!",
+   "seq": [
+    {
+     "file": "nam/follow.03.1.mp3",
+     "text": "Cảm ơn",
+     "sha256": "5f2116889a72cb2a0b82a3d0bd21578274ac623c3196fa828df4ea3c14bb4d44"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/follow.03.2.mp3",
+     "text": "đã theo dõi, ở lại đánh vài ván nhé!",
+     "sha256": "f5f0c09113896a4fb73d626c2d6d9be7821277804afac9319a826fc82ef4b233"
+    }
+   ]
+  },
+  {
+   "id": "follow.04",
+   "situation": "follow",
+   "voice": "nu",
+   "text": "Có thêm {name} follow rồi, cảm ơn bạn nhiều!",
+   "seq": [
+    {
+     "file": "nu/follow.04.1.mp3",
+     "text": "Có thêm",
+     "sha256": "090cb09929447261f56dc21566a32b0dc1202ee43025c1d7e1501c0d37a65bb0"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/follow.04.2.mp3",
+     "text": "follow rồi, cảm ơn bạn nhiều!",
+     "sha256": "fde5007b9fd40edb2957b0a9acb48abe4f10f6f9c0a62404b58ade84bb8fd660"
+    }
+   ]
+  },
+  {
+   "id": "rankup.01",
+   "situation": "rank_up",
+   "voice": "nu",
+   "text": "{name} vừa tăng hạng, giỏi lắm!",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/rankup.01.mp3",
+     "text": "vừa tăng hạng, giỏi lắm!",
+     "sha256": "6a9cf9e07060df5808a197d2b0c8551b2ecd69d69cea1b4dd9434c4a56cb8e4c"
+    }
+   ]
+  },
+  {
+   "id": "rankup.02",
+   "situation": "rank_up",
+   "voice": "nam",
+   "text": "Ồ, {name} vừa leo hạng kìa!",
+   "seq": [
+    {
+     "file": "nam/rankup.02.1.mp3",
+     "text": "Ồ,",
+     "sha256": "60b3ea58fe81cdfe2a97883f022fa02ace31e2ecd80901ace73cc1aac8b229cd"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/rankup.02.2.mp3",
+     "text": "vừa leo hạng kìa!",
+     "sha256": "22740389775ad2566c5e679ecd10817c6342db04b68d378ceb6c1aa15548b0e5"
+    }
+   ]
+  },
+  {
+   "id": "rankup.03",
+   "situation": "rank_up",
+   "voice": "nu",
+   "text": "Chúc mừng {name} đã lên hạng trên bảng xếp hạng!",
+   "seq": [
+    {
+     "file": "nu/rankup.03.1.mp3",
+     "text": "Chúc mừng",
+     "sha256": "5253ac62a332d2ea160dfc6bed6d22d841551b091e85e4e4b94b3c1bdb5a6532"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/rankup.03.2.mp3",
+     "text": "đã lên hạng trên bảng xếp hạng!",
+     "sha256": "a898993a57b505bcbc89b22b02e9cadef02565511a0edb11aa2d567aa8242912"
+    }
+   ]
+  },
+  {
+   "id": "rankup.04",
+   "situation": "rank_up",
+   "voice": "nam",
+   "text": "{name} tăng hạng rồi! Giữ phong độ nhé.",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/rankup.04.mp3",
+     "text": "tăng hạng rồi! Giữ phong độ nhé.",
+     "sha256": "090cf81f80f21fdd3fffba6f7a31156b66dd49da3ed28f2b6879ed881c786b7c"
+    }
+   ]
+  },
+  {
+   "id": "rankup.05",
+   "situation": "rank_up",
+   "voice": "nu",
+   "text": "Bảng xếp hạng vừa đổi, {name} đi lên kìa!",
+   "seq": [
+    {
+     "file": "nu/rankup.05.1.mp3",
+     "text": "Bảng xếp hạng vừa đổi,",
+     "sha256": "5f73ebc9996d3a79f35bfb72ee38dfe0712c0c0cd20e641893f47ead151dfa51"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/rankup.05.2.mp3",
+     "text": "đi lên kìa!",
+     "sha256": "41f9d5b77dc8ea61a8868827c209e7c39d5db1d95b11c6bdf7975d1840f732f6"
+    }
+   ]
+  },
+  {
+   "id": "rankup.06",
+   "situation": "rank_up",
+   "voice": "nam",
+   "text": "Tuyệt vời {name}, thứ hạng tăng rồi đó!",
+   "seq": [
+    {
+     "file": "nam/rankup.06.1.mp3",
+     "text": "Tuyệt vời",
+     "sha256": "6fa1da91a80bc2799179ddb4008a0e0f8b64a5be36c0d582f31d1ef40fab9013"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/rankup.06.2.mp3",
+     "text": "thứ hạng tăng rồi đó!",
+     "sha256": "ec9f6e5fe111f05c2c5e61385fa3fc4fb77972976eea6eddbe4f90dee6163a73"
+    }
+   ]
+  },
+  {
+   "id": "ranktop.01",
+   "situation": "rank_top",
+   "voice": "nam",
+   "text": "{name} vừa lên hạng một! Ván sau là của bạn.",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/ranktop.01.mp3",
+     "text": "vừa lên hạng một! Ván sau là của bạn.",
+     "sha256": "2fdb52ebe8c08c8076eb1734b518c490b5c4b61312b2460f3297a89c256e8ab2"
+    }
+   ]
+  },
+  {
+   "id": "ranktop.02",
+   "situation": "rank_top",
+   "voice": "nu",
+   "text": "Top một mới: {name}! Chuẩn bị vào trận nha.",
+   "seq": [
+    {
+     "file": "nu/ranktop.02.1.mp3",
+     "text": "Top một mới:",
+     "sha256": "552a7fd9d8d9c6177cd14e48c5fefdf18d1e7444c9a83fc36ee7e3cc120eb3cd"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/ranktop.02.2.mp3",
+     "text": "Chuẩn bị vào trận nha.",
+     "sha256": "19c58db47add59af0450ffd4a9ca97f58dd05e10d49f40e1632d44a2ca81de26"
+    }
+   ]
+  },
+  {
+   "id": "ranktop.03",
+   "situation": "rank_top",
+   "voice": "nam",
+   "text": "{name} chiếm ngôi đầu bảng rồi!",
+   "seq": [
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nam/ranktop.03.mp3",
+     "text": "chiếm ngôi đầu bảng rồi!",
+     "sha256": "048137ede021e9ce7064651b6bf00ea14a699defeaaa70069cea950e554cd689"
+    }
+   ]
+  },
+  {
+   "id": "ranktop.04",
+   "situation": "rank_top",
+   "voice": "nu",
+   "text": "Đầu bảng đổi chủ! {name} đang đứng hạng một.",
+   "seq": [
+    {
+     "file": "nu/ranktop.04.1.mp3",
+     "text": "Đầu bảng đổi chủ!",
+     "sha256": "c3632c610410d67844103af9bd8a8c52068848a3c6d21ce4d60ad8c47196dbcb"
+    },
+    {
+     "slot": "name"
+    },
+    {
+     "file": "nu/ranktop.04.2.mp3",
+     "text": "đang đứng hạng một.",
+     "sha256": "ed9ccb0302f49514149e0422684e8022a3ec510ed37e214104c9a8a9accdb023"
+    }
+   ]
+  },
+  {
+   "id": "wait.01",
+   "situation": "waiting",
+   "voice": "nu",
+   "text": "Bàn đang trống, thả tim, chia sẻ để lên hạng một và vào đánh ván đầu tiên nhé!",
+   "seq": [
+    {
+     "file": "nu/wait.01.mp3",
+     "text": "Bàn đang trống, thả tim, chia sẻ để lên hạng một và vào đánh ván đầu tiên nhé!",
+     "sha256": "8ace8995ba5c0970ef7868819e27ea1c52918cda633424bdfc1db994a8b6ad1a"
+    }
+   ]
+  },
+  {
+   "id": "wait.02",
+   "situation": "waiting",
+   "voice": "nam",
+   "text": "Truy cập trang 5row.online để đánh ván tiếp theo nha!",
+   "seq": [
+    {
+     "file": "nam/wait.02.mp3",
+     "text": "Truy cập trang 5row.online để đánh ván tiếp theo nha!",
+     "sha256": "7662bc5da53af861216ef520d8b6c55eacb27c43b6d9876ee4b8b7f113194926"
+    }
+   ]
+  },
+  {
+   "id": "wait.03",
+   "situation": "waiting",
+   "voice": "nu",
+   "text": "Mời mọi người vào chơi cờ caro! Ai đứng hạng một sẽ được vào bàn.",
+   "seq": [
+    {
+     "file": "nu/wait.03.mp3",
+     "text": "Mời mọi người vào chơi cờ caro! Ai đứng hạng một sẽ được vào bàn.",
+     "sha256": "0cf34b10101d20385d535c86347f7a2758fce55ede533624bd906817fb88cf9b"
+    }
+   ]
+  },
+  {
+   "id": "wait.04",
+   "situation": "waiting",
+   "voice": "nam",
+   "text": "Bàn cờ đang chờ người chơi đầu tiên, thả tim để leo lên hạng một nào!",
+   "seq": [
+    {
+     "file": "nam/wait.04.mp3",
+     "text": "Bàn cờ đang chờ người chơi đầu tiên, thả tim để leo lên hạng một nào!",
+     "sha256": "4ecd912644b3bd3d668d8cfb7a0c98327dfd197b99d076371d9786e0dad42d14"
+    }
+   ]
+  },
+  {
+   "id": "wait.05",
+   "situation": "waiting",
+   "voice": "nu",
+   "text": "Chưa có ai đánh cả, bạn muốn làm người mở màn không? Chia sẻ live để lên hạng nha.",
+   "seq": [
+    {
+     "file": "nu/wait.05.mp3",
+     "text": "Chưa có ai đánh cả, bạn muốn làm người mở màn không? Chia sẻ live để lên hạng nha.",
+     "sha256": "d2e6d76a98e45deb37ceff40534be007d4ed28cf836739da25055fdacf204695"
+    }
+   ]
+  },
+  {
+   "id": "wait.06",
+   "situation": "waiting",
+   "voice": "nam",
+   "text": "Mời các cao thủ vào bàn! Thả tim, chia sẻ, tặng quà đều được cộng điểm leo hạng.",
+   "seq": [
+    {
+     "file": "nam/wait.06.mp3",
+     "text": "Mời các cao thủ vào bàn! Thả tim, chia sẻ, tặng quà đều được cộng điểm leo hạng.",
+     "sha256": "d7d84a975abd6da7cc958dd7da805126d66ae9b7317c026e52d8d2fdd6bdf7d0"
+    }
+   ]
+  },
+  {
+   "id": "wait.07",
+   "situation": "waiting",
+   "voice": "nu",
+   "text": "Bàn cờ vẫn đang đợi, ai lên hạng một trước là được đánh trước nhé.",
+   "seq": [
+    {
+     "file": "nu/wait.07.mp3",
+     "text": "Bàn cờ vẫn đang đợi, ai lên hạng một trước là được đánh trước nhé.",
+     "sha256": "84c6b8b8cf071b98f22bb0b497f461b21db391bc93c3c984ad6539f37a213b3c"
+    }
+   ]
+  },
+  {
+   "id": "wait.08",
+   "situation": "waiting",
+   "voice": "nam",
+   "text": "Ai muốn thử tài cờ caro thì leo lên hạng một nhé, mình đang chờ bạn đó!",
+   "seq": [
+    {
+     "file": "nam/wait.08.mp3",
+     "text": "Ai muốn thử tài cờ caro thì leo lên hạng một nhé, mình đang chờ bạn đó!",
+     "sha256": "126b8d72329ca1290f5fb275c6c466c84212189c824341956b83bf46722d086b"
+    }
+   ]
+  },
+  {
+   "id": "cancel.01",
+   "situation": "game_cancelled",
+   "voice": "nam",
+   "text": "Ván này đã dừng lại, mình chuẩn bị ván mới nhé.",
+   "seq": [
+    {
+     "file": "nam/cancel.01.mp3",
+     "text": "Ván này đã dừng lại, mình chuẩn bị ván mới nhé.",
+     "sha256": "7de5baa5262111bf0911dd4fb1b857d8e1069f22a3b4a285c5acc766970fd11d"
+    }
+   ]
+  },
+  {
+   "id": "cancel.02",
+   "situation": "game_cancelled",
+   "voice": "nu",
+   "text": "Trận đấu bị hủy rồi, ai xếp hạng một sẽ vào ván tiếp theo nha.",
+   "seq": [
+    {
+     "file": "nu/cancel.02.mp3",
+     "text": "Trận đấu bị hủy rồi, ai xếp hạng một sẽ vào ván tiếp theo nha.",
+     "sha256": "16f3c2cb4f4f6d121f3b910b0a8d837bdb8f1757a765d1d0f499e87f6ea5335c"
+    }
+   ]
+  },
+  {
+   "id": "cancel.03",
+   "situation": "game_cancelled",
+   "voice": "nam",
+   "text": "Ván cờ tạm dừng, cảm ơn mọi người đã chờ.",
+   "seq": [
+    {
+     "file": "nam/cancel.03.mp3",
+     "text": "Ván cờ tạm dừng, cảm ơn mọi người đã chờ.",
+     "sha256": "04b1080cb4c2f9e238ed7745606dab4c03ace49a71a2c9cc708ce6fc6ce8cb58"
+    }
+   ]
+  },
+  {
+   "id": "bye.01",
+   "situation": "goodbye",
+   "voice": "nu",
+   "text": "Mình nghỉ một chút nhé, mọi người vẫn có thể chơi tại 5row.online!",
+   "seq": [
+    {
+     "file": "nu/bye.01.mp3",
+     "text": "Mình nghỉ một chút nhé, mọi người vẫn có thể chơi tại 5row.online!",
+     "sha256": "ff1555c275136cc78d656b93f8908aa79ff6e063a05b8b98404f4d64682d9fba"
+    }
+   ]
+  },
+  {
+   "id": "bye.02",
+   "situation": "goodbye",
+   "voice": "nam",
+   "text": "Cảm ơn cả nhà đã xem và đánh cờ cùng 5Row. Hẹn gặp lại!",
+   "seq": [
+    {
+     "file": "nam/bye.02.mp3",
+     "text": "Cảm ơn cả nhà đã xem và đánh cờ cùng 5Row. Hẹn gặp lại!",
+     "sha256": "12971ea85cf24856ec4b11bbc3315f69d5dfdb8deddc142f04799c847545a971"
+    }
+   ]
+  },
+  {
+   "id": "bye.03",
+   "situation": "goodbye",
+   "voice": "nu",
+   "text": "Phiên live sắp kết thúc, cảm ơn mọi người rất nhiều!",
+   "seq": [
+    {
+     "file": "nu/bye.03.mp3",
+     "text": "Phiên live sắp kết thúc, cảm ơn mọi người rất nhiều!",
+     "sha256": "566cc041568d26e0de397c5e257a8875b3646f97b5c24211dd133b7b7ea5f0d8"
+    }
+   ]
+  },
+  {
+   "id": "bye.04",
+   "situation": "goodbye",
+   "voice": "nam",
+   "text": "Tạm biệt mọi người, nhớ ghé 5row.online để luyện thêm nha!",
+   "seq": [
+    {
+     "file": "nam/bye.04.mp3",
+     "text": "Tạm biệt mọi người, nhớ ghé 5row.online để luyện thêm nha!",
+     "sha256": "3bbe13dac0d9249655ea61663685a8ad4c99935219889a8251611d7584ed847e"
+    }
+   ]
+  },
+  {
+   "id": "letter.A",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "A",
+   "seq": [
+    {
+     "file": "nu/letter.A.mp3",
+     "text": "A",
+     "sha256": "06b09bac1f240fa4517b8a302f63e714c53ce70f656c6a17b13271b6af7e8fbd"
+    }
+   ]
+  },
+  {
+   "id": "letter.B",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "B",
+   "seq": [
+    {
+     "file": "nu/letter.B.mp3",
+     "text": "B",
+     "sha256": "3953eaaf80d38e725f50435b414ece09d092b5ff482cfe7666c47ebbf6c1e90e"
+    }
+   ]
+  },
+  {
+   "id": "letter.C",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "C",
+   "seq": [
+    {
+     "file": "nu/letter.C.mp3",
+     "text": "C",
+     "sha256": "3d678e5a51d39f6aa0a98444e6190efa6fde7146d833fad387da209bca7d978b"
+    }
+   ]
+  },
+  {
+   "id": "letter.D",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "D",
+   "seq": [
+    {
+     "file": "nu/letter.D.mp3",
+     "text": "D",
+     "sha256": "b82bda6febd9acf01d622b4a98d4202df7793519d26ad95cb4ea055693c2634f"
+    }
+   ]
+  },
+  {
+   "id": "letter.E",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "E",
+   "seq": [
+    {
+     "file": "nu/letter.E.mp3",
+     "text": "E",
+     "sha256": "d2212cd309087edebf20a58dcdeeac64a656e6752805fd0fd8a50e7386dca1a4"
+    }
+   ]
+  },
+  {
+   "id": "letter.F",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "F",
+   "seq": [
+    {
+     "file": "nu/letter.F.mp3",
+     "text": "F",
+     "sha256": "abb5634bb09e5094d2d705415bc05dffc20efd17770e6777eaf7dc2e05ed13a4"
+    }
+   ]
+  },
+  {
+   "id": "letter.G",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "G",
+   "seq": [
+    {
+     "file": "nu/letter.G.mp3",
+     "text": "G",
+     "sha256": "38484704f9b5d9d58c8a2c6f803ddba9448a093cb54059ae61b273a2c4b71369"
+    }
+   ]
+  },
+  {
+   "id": "letter.H",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "H",
+   "seq": [
+    {
+     "file": "nu/letter.H.mp3",
+     "text": "H",
+     "sha256": "9fd1a9df1f4b0444d2536aa989f96dbf324266681c749549530cd10d7b5962e4"
+    }
+   ]
+  },
+  {
+   "id": "letter.I",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "I",
+   "seq": [
+    {
+     "file": "nu/letter.I.mp3",
+     "text": "I",
+     "sha256": "c274ee28016739f91f8fae58083127e86cb598f43d31ef58d98156dc3ab36d3a"
+    }
+   ]
+  },
+  {
+   "id": "letter.J",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "J",
+   "seq": [
+    {
+     "file": "nu/letter.J.mp3",
+     "text": "J",
+     "sha256": "dc8e7ffd632880c086b1a8bcb9433dc07f8ea3f54f8046cfe6794dc96ee83776"
+    }
+   ]
+  },
+  {
+   "id": "letter.K",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "K",
+   "seq": [
+    {
+     "file": "nu/letter.K.mp3",
+     "text": "K",
+     "sha256": "e6ad0049b30eb08a9d852ea4b30749a1d3ae71dcd9860255d0693e3ee225f7d9"
+    }
+   ]
+  },
+  {
+   "id": "letter.L",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "L",
+   "seq": [
+    {
+     "file": "nu/letter.L.mp3",
+     "text": "L",
+     "sha256": "1fccde605ea1e71676d20bb42727023e898123b587b8b3a7aeb6d4e1dfed8789"
+    }
+   ]
+  },
+  {
+   "id": "letter.M",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "M",
+   "seq": [
+    {
+     "file": "nu/letter.M.mp3",
+     "text": "M",
+     "sha256": "2d2b06aac921c26c878508f7643e3f71253e77632e23cba2df1a9be872705e18"
+    }
+   ]
+  },
+  {
+   "id": "letter.N",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "N",
+   "seq": [
+    {
+     "file": "nu/letter.N.mp3",
+     "text": "N",
+     "sha256": "8561dbe2a0b1fb91030c6a00bca64ae943c957d40061c2d14b0f7054b5a01a72"
+    }
+   ]
+  },
+  {
+   "id": "letter.O",
+   "situation": "coord_letter",
+   "voice": "nu",
+   "text": "O",
+   "seq": [
+    {
+     "file": "nu/letter.O.mp3",
+     "text": "O",
+     "sha256": "a42c48c6e1549d22505a506cc7d63a95e5c266dcc2a76448b9b3f811bb38a901"
+    }
+   ]
+  },
+  {
+   "id": "num.1",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "1",
+   "seq": [
+    {
+     "file": "nu/num.1.mp3",
+     "text": "1",
+     "sha256": "b5ec5d595bd00c17507ccd293a3486428883bbefd11b673679c4755f29d2b287"
+    }
+   ]
+  },
+  {
+   "id": "num.2",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "2",
+   "seq": [
+    {
+     "file": "nu/num.2.mp3",
+     "text": "2",
+     "sha256": "7a7c18dd8bca142ffacf09508d1c76a049f33240ffbd1a23de944de926d495cf"
+    }
+   ]
+  },
+  {
+   "id": "num.3",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "3",
+   "seq": [
+    {
+     "file": "nu/num.3.mp3",
+     "text": "3",
+     "sha256": "9c63429c9badcb8453ed5555cdaafccc581ee1baad35526d7e32871fabbbf4e3"
+    }
+   ]
+  },
+  {
+   "id": "num.4",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "4",
+   "seq": [
+    {
+     "file": "nu/num.4.mp3",
+     "text": "4",
+     "sha256": "74b50016385d22c95033a2ad703a0b6f5ce1cec6648d5842445daffc61de4db2"
+    }
+   ]
+  },
+  {
+   "id": "num.5",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "5",
+   "seq": [
+    {
+     "file": "nu/num.5.mp3",
+     "text": "5",
+     "sha256": "901fd07242729cb5166ea98a25a091574be82a2291be3bbbb83880857f76cb4e"
+    }
+   ]
+  },
+  {
+   "id": "num.6",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "6",
+   "seq": [
+    {
+     "file": "nu/num.6.mp3",
+     "text": "6",
+     "sha256": "2bec8b070e5b6da9a30ea6261c38383c557b3ea03ad006870a3830abdb4ef1f8"
+    }
+   ]
+  },
+  {
+   "id": "num.7",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "7",
+   "seq": [
+    {
+     "file": "nu/num.7.mp3",
+     "text": "7",
+     "sha256": "03970e66872e3150825bcb55eb4e150055167401aaf8eb73aa3cf405aedb24ea"
+    }
+   ]
+  },
+  {
+   "id": "num.8",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "8",
+   "seq": [
+    {
+     "file": "nu/num.8.mp3",
+     "text": "8",
+     "sha256": "82da42751a7f004ee2955f797e76b27f537f4869c5f3b6189f60e7ac6718d132"
+    }
+   ]
+  },
+  {
+   "id": "num.9",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "9",
+   "seq": [
+    {
+     "file": "nu/num.9.mp3",
+     "text": "9",
+     "sha256": "3feb2f19a40c1471d8229235e3216904b3e4b313c4467d687f99db738c85434b"
+    }
+   ]
+  },
+  {
+   "id": "num.10",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "10",
+   "seq": [
+    {
+     "file": "nu/num.10.mp3",
+     "text": "10",
+     "sha256": "b6d3f5302790ed3c14fdb2aa492f02584ebc6c596d92b316dcc36b28077e2973"
+    }
+   ]
+  },
+  {
+   "id": "num.11",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "11",
+   "seq": [
+    {
+     "file": "nu/num.11.mp3",
+     "text": "11",
+     "sha256": "18d3875220c355c8d4316e129aa0e0a805e4884c824f9a5c76fb0db346e699eb"
+    }
+   ]
+  },
+  {
+   "id": "num.12",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "12",
+   "seq": [
+    {
+     "file": "nu/num.12.mp3",
+     "text": "12",
+     "sha256": "9bcefaebf81fa0aa0d541009b19299751f6e7879dd39560a439f571217162603"
+    }
+   ]
+  },
+  {
+   "id": "num.13",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "13",
+   "seq": [
+    {
+     "file": "nu/num.13.mp3",
+     "text": "13",
+     "sha256": "78d7811a3e5583266c725c043e23fc804a5523c11dcd3c5719557f697922f9e1"
+    }
+   ]
+  },
+  {
+   "id": "num.14",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "14",
+   "seq": [
+    {
+     "file": "nu/num.14.mp3",
+     "text": "14",
+     "sha256": "b91193b3127e3edcd2290f973a0ca11fbb96299c47fb010b4dd6b57c559b09ba"
+    }
+   ]
+  },
+  {
+   "id": "num.15",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "15",
+   "seq": [
+    {
+     "file": "nu/num.15.mp3",
+     "text": "15",
+     "sha256": "072da3e389500eafd555c5899d4e936551981716b1f1f08ab0c271850c2c7b84"
+    }
+   ]
+  },
+  {
+   "id": "num.16",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "16",
+   "seq": [
+    {
+     "file": "nu/num.16.mp3",
+     "text": "16",
+     "sha256": "18a0637b6d38b114788c98dca3582c4841337cd12e04c433045e61424f5f3d49"
+    }
+   ]
+  },
+  {
+   "id": "num.17",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "17",
+   "seq": [
+    {
+     "file": "nu/num.17.mp3",
+     "text": "17",
+     "sha256": "08e9d2aa5834727ff9293c2b9628b4f80e697e9fff54891925db0c4855fa1a60"
+    }
+   ]
+  },
+  {
+   "id": "num.18",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "18",
+   "seq": [
+    {
+     "file": "nu/num.18.mp3",
+     "text": "18",
+     "sha256": "8e67ccb09e84bdd5e72e33553439e0ead8fcc665023be655b4d465cec2375e65"
+    }
+   ]
+  },
+  {
+   "id": "num.19",
+   "situation": "coord_number",
+   "voice": "nu",
+   "text": "19",
+   "seq": [
+    {
+     "file": "nu/num.19.mp3",
+     "text": "19",
+     "sha256": "0a507345c0544b9fe9bf68d05b0085be86c2c18cc919fdcf11205a251dd2e687"
+    }
+   ]
+  },
+  {
+   "id": "name.generic",
+   "situation": "name_generic",
+   "voice": "nu",
+   "text": "bạn mới",
+   "seq": [
+    {
+     "file": "nu/name.generic.mp3",
+     "text": "bạn mới",
+     "sha256": "c006ac58d6b887b9530f74b0ef9d17148821bd40aa297c1653aec6db557c7802"
+    }
+   ]
+  },
+  {
+   "id": "name.ai",
+   "situation": "name_ai",
+   "voice": "nu",
+   "text": "5Row AI",
+   "seq": [
+    {
+     "file": "nu/name.ai.mp3",
+     "text": "5Row AI",
+     "sha256": "221406f1f225e49743f93529a8616bac98b1521f7de5efb575c043d90d0bd70a"
+    }
+   ]
+  },
+  {
+   "id": "join.and",
+   "situation": "join",
+   "voice": "nu",
+   "text": "và",
+   "seq": [
+    {
+     "file": "nu/join.and.mp3",
+     "text": "và",
+     "sha256": "0a2d2a246ac2a7a02b57fb8301501660f19b264eb6cb620e2d1e9d42a2583eb9"
+    }
+   ]
+  },
+  {
+   "id": "join.others",
+   "situation": "join",
+   "voice": "nu",
+   "text": "và mọi người",
+   "seq": [
+    {
+     "file": "nu/join.others.mp3",
+     "text": "và mọi người",
+     "sha256": "477242aa36877d9e89c418b14b31c7dfcefdd6421f46ec1ed601446c18d64915"
+    }
+   ]
+  },
+  {
+   "id": "letter.A",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "A",
+   "seq": [
+    {
+     "file": "nam/letter.A.mp3",
+     "text": "A",
+     "sha256": "1c0d81940b9e853794bc58c6148b18121f67edfe6c2f2fcf65b9c61ef9f7ccbd"
+    }
+   ]
+  },
+  {
+   "id": "letter.B",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "B",
+   "seq": [
+    {
+     "file": "nam/letter.B.mp3",
+     "text": "B",
+     "sha256": "0ff2a97c44e5da5d1f6fbad53a161b4d8f60851c1fea859d67422f827bcaf676"
+    }
+   ]
+  },
+  {
+   "id": "letter.C",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "C",
+   "seq": [
+    {
+     "file": "nam/letter.C.mp3",
+     "text": "C",
+     "sha256": "4131e2f365c7bb94a1b087df045a03431fdba1d50df67e9603c1d34a5434e0e0"
+    }
+   ]
+  },
+  {
+   "id": "letter.D",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "D",
+   "seq": [
+    {
+     "file": "nam/letter.D.mp3",
+     "text": "D",
+     "sha256": "38633476020226864ce409d1dfc16b616bf686cf00403bad6a4004757cc3a54e"
+    }
+   ]
+  },
+  {
+   "id": "letter.E",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "E",
+   "seq": [
+    {
+     "file": "nam/letter.E.mp3",
+     "text": "E",
+     "sha256": "319ae643a0e4f98b3988f45671550176a9b8d2316107e60f834f95be9735f0f9"
+    }
+   ]
+  },
+  {
+   "id": "letter.F",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "F",
+   "seq": [
+    {
+     "file": "nam/letter.F.mp3",
+     "text": "F",
+     "sha256": "ced6e1db4df8d498ad14a18fa55a70ef8b09c4a377a735e02a12ca79b074b227"
+    }
+   ]
+  },
+  {
+   "id": "letter.G",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "G",
+   "seq": [
+    {
+     "file": "nam/letter.G.mp3",
+     "text": "G",
+     "sha256": "0d9ac33fd428ceb39bc064e9b970f99abf09e28c5dee8e271667a6004dc30c4a"
+    }
+   ]
+  },
+  {
+   "id": "letter.H",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "H",
+   "seq": [
+    {
+     "file": "nam/letter.H.mp3",
+     "text": "H",
+     "sha256": "0b586fcf6c0a235cc40b6e9034d500dcb0b72cf02df70219a1d039b0b718021b"
+    }
+   ]
+  },
+  {
+   "id": "letter.I",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "I",
+   "seq": [
+    {
+     "file": "nam/letter.I.mp3",
+     "text": "I",
+     "sha256": "6f3dc0d4fd6871178153baf542f9ba47bfd6cb2942268174dc2dec2927a2fa18"
+    }
+   ]
+  },
+  {
+   "id": "letter.J",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "J",
+   "seq": [
+    {
+     "file": "nam/letter.J.mp3",
+     "text": "J",
+     "sha256": "18b519262cea45eef8c5b957ba7091b33af57d05e3edb5c577ffbc41e3f2ebd7"
+    }
+   ]
+  },
+  {
+   "id": "letter.K",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "K",
+   "seq": [
+    {
+     "file": "nam/letter.K.mp3",
+     "text": "K",
+     "sha256": "98996125f479bf2768212127e73f60a66979d44c06d68c52b06dd624fea54b23"
+    }
+   ]
+  },
+  {
+   "id": "letter.L",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "L",
+   "seq": [
+    {
+     "file": "nam/letter.L.mp3",
+     "text": "L",
+     "sha256": "6f0dc6c66f6cf12d7db6277837d9d22501424bd03620c347a3c48689f78c60ac"
+    }
+   ]
+  },
+  {
+   "id": "letter.M",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "M",
+   "seq": [
+    {
+     "file": "nam/letter.M.mp3",
+     "text": "M",
+     "sha256": "865c8195778882e45f79c79ca271f75cf9e0d013e7173fde26747001565716e4"
+    }
+   ]
+  },
+  {
+   "id": "letter.N",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "N",
+   "seq": [
+    {
+     "file": "nam/letter.N.mp3",
+     "text": "N",
+     "sha256": "2404091953db5916d441eee29166104dbf08c5e39a8b814a71536f07b47440ac"
+    }
+   ]
+  },
+  {
+   "id": "letter.O",
+   "situation": "coord_letter",
+   "voice": "nam",
+   "text": "O",
+   "seq": [
+    {
+     "file": "nam/letter.O.mp3",
+     "text": "O",
+     "sha256": "6f2f6cd4174fba1fc00cc9b9a7cd51ecd1f65d93492796430de3d80f27e2ce3c"
+    }
+   ]
+  },
+  {
+   "id": "num.1",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "1",
+   "seq": [
+    {
+     "file": "nam/num.1.mp3",
+     "text": "1",
+     "sha256": "02a82444fbbe9f229f5dd1bd940bf7ea804837477f26aa561312334f11d27b92"
+    }
+   ]
+  },
+  {
+   "id": "num.2",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "2",
+   "seq": [
+    {
+     "file": "nam/num.2.mp3",
+     "text": "2",
+     "sha256": "c8f2025da298781066148cdb6b76213e75fbfc3a809e2dd74e52d886c7d20a7c"
+    }
+   ]
+  },
+  {
+   "id": "num.3",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "3",
+   "seq": [
+    {
+     "file": "nam/num.3.mp3",
+     "text": "3",
+     "sha256": "efec2d915590d9d435377dbb50006479bfe8bd7e303195240b750507a59b96ff"
+    }
+   ]
+  },
+  {
+   "id": "num.4",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "4",
+   "seq": [
+    {
+     "file": "nam/num.4.mp3",
+     "text": "4",
+     "sha256": "8bebb3c1af59d5b2623f852498148a8ee2a8be618f971d9ba3b07b19d17164c1"
+    }
+   ]
+  },
+  {
+   "id": "num.5",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "5",
+   "seq": [
+    {
+     "file": "nam/num.5.mp3",
+     "text": "5",
+     "sha256": "9348d943309c1812f351d0c1e2b09c31bc68df392783a513adf4470d3c75605a"
+    }
+   ]
+  },
+  {
+   "id": "num.6",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "6",
+   "seq": [
+    {
+     "file": "nam/num.6.mp3",
+     "text": "6",
+     "sha256": "bfa0d1993648413de61dcf8bc65badf7388ec5fcf761ffc61dcaf35f9c4fa98c"
+    }
+   ]
+  },
+  {
+   "id": "num.7",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "7",
+   "seq": [
+    {
+     "file": "nam/num.7.mp3",
+     "text": "7",
+     "sha256": "4ea661bbb62fd0516622902151ebcdd4f40268cd54329926ea88d2f46e8aed6a"
+    }
+   ]
+  },
+  {
+   "id": "num.8",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "8",
+   "seq": [
+    {
+     "file": "nam/num.8.mp3",
+     "text": "8",
+     "sha256": "7bf0e1a5bb9ec00f7af21c76e495875621dbd607f00fe6a04b9f2b99e481023e"
+    }
+   ]
+  },
+  {
+   "id": "num.9",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "9",
+   "seq": [
+    {
+     "file": "nam/num.9.mp3",
+     "text": "9",
+     "sha256": "75c88301027cb86a95830841ab5abd028812f9adb0df0c376c08c94b3b12c66b"
+    }
+   ]
+  },
+  {
+   "id": "num.10",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "10",
+   "seq": [
+    {
+     "file": "nam/num.10.mp3",
+     "text": "10",
+     "sha256": "044860650578cd43ededfeb19a8d47b98f212c47c9335281f49eb361a7f2ecdc"
+    }
+   ]
+  },
+  {
+   "id": "num.11",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "11",
+   "seq": [
+    {
+     "file": "nam/num.11.mp3",
+     "text": "11",
+     "sha256": "bb0ed7a2906ed9d2aa885c6f8e90a85ff98285a02717ebdad985ec3d59b3b9b2"
+    }
+   ]
+  },
+  {
+   "id": "num.12",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "12",
+   "seq": [
+    {
+     "file": "nam/num.12.mp3",
+     "text": "12",
+     "sha256": "8fee736a0393b80a23cc10c2c68604ba9648443370d7e2143b5cbe698c56ae6f"
+    }
+   ]
+  },
+  {
+   "id": "num.13",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "13",
+   "seq": [
+    {
+     "file": "nam/num.13.mp3",
+     "text": "13",
+     "sha256": "48467adb57b157b522ed00dfa8e1bd92f50651659a87e900c9763de15c053b0a"
+    }
+   ]
+  },
+  {
+   "id": "num.14",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "14",
+   "seq": [
+    {
+     "file": "nam/num.14.mp3",
+     "text": "14",
+     "sha256": "417c32cac2b259348b05eeb647a428b8a7247ecdf28f3fb18c2f16237828a028"
+    }
+   ]
+  },
+  {
+   "id": "num.15",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "15",
+   "seq": [
+    {
+     "file": "nam/num.15.mp3",
+     "text": "15",
+     "sha256": "f07629e7f4fc823ba122ca9d4873b715e76a32a32405e8e7b17d53cd2a3c97c2"
+    }
+   ]
+  },
+  {
+   "id": "num.16",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "16",
+   "seq": [
+    {
+     "file": "nam/num.16.mp3",
+     "text": "16",
+     "sha256": "74b2ef309a9692463744b845acc4ecfbd4a305cb681caac0d4ec0d7773ae32e4"
+    }
+   ]
+  },
+  {
+   "id": "num.17",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "17",
+   "seq": [
+    {
+     "file": "nam/num.17.mp3",
+     "text": "17",
+     "sha256": "eac4a2ccbbbbb878c2805a1ce20f1c0ee063072da638444fa291ab0112712c0d"
+    }
+   ]
+  },
+  {
+   "id": "num.18",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "18",
+   "seq": [
+    {
+     "file": "nam/num.18.mp3",
+     "text": "18",
+     "sha256": "8227475577851bbc341b93b0c7e119dfafd43904e4dacab4d86463e771cda0ba"
+    }
+   ]
+  },
+  {
+   "id": "num.19",
+   "situation": "coord_number",
+   "voice": "nam",
+   "text": "19",
+   "seq": [
+    {
+     "file": "nam/num.19.mp3",
+     "text": "19",
+     "sha256": "c7531549a2153eb4681183b3c387c8addfc3c6c9eae689166405f799e2d82baf"
+    }
+   ]
+  },
+  {
+   "id": "name.generic",
+   "situation": "name_generic",
+   "voice": "nam",
+   "text": "bạn mới",
+   "seq": [
+    {
+     "file": "nam/name.generic.mp3",
+     "text": "bạn mới",
+     "sha256": "045568007c149598d57043231f701b23c3fb3934e363101d781a706daed4eeeb"
+    }
+   ]
+  },
+  {
+   "id": "name.ai",
+   "situation": "name_ai",
+   "voice": "nam",
+   "text": "5Row AI",
+   "seq": [
+    {
+     "file": "nam/name.ai.mp3",
+     "text": "5Row AI",
+     "sha256": "e2c7031d9a6478503a885c1ab21eef58bb13f378c42edc2fe5d8953c9cb76a5d"
+    }
+   ]
+  },
+  {
+   "id": "join.and",
+   "situation": "join",
+   "voice": "nam",
+   "text": "và",
+   "seq": [
+    {
+     "file": "nam/join.and.mp3",
+     "text": "và",
+     "sha256": "9f1f20a3e50b99cbde2ad72332bbe3e103a97cf5e1dbddbe19233f873df5a446"
+    }
+   ]
+  },
+  {
+   "id": "join.others",
+   "situation": "join",
+   "voice": "nam",
+   "text": "và mọi người",
+   "seq": [
+    {
+     "file": "nam/join.others.mp3",
+     "text": "và mọi người",
+     "sha256": "c99e0ab79f8b2b321f1b98abebc41898655264c7ba4b633c54e9a28ba47f97b2"
+    }
+   ]
+  }
+ ]
+}

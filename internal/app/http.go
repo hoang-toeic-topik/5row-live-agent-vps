@@ -55,8 +55,14 @@ func (a *App) Handler(web fs.FS) http.Handler {
 			http.NotFound(w, r)
 			return
 		}
+		rel := v + "/" + r.PathValue("name")
+		vp := a.Audio.Pack()
+		if !vp.HasClip(rel) {
+			http.NotFound(w, r)
+			return
+		}
 		w.Header().Set("Cache-Control", "max-age=3600")
-		serveFile(w, r, filepath.Join(a.cfg.Get().AudioDir, "voicepack", v), r.PathValue("name"))
+		http.ServeFileFS(w, r, vp.FS, rel)
 	})
 	mux.HandleFunc("GET /media/tts/{name}", func(w http.ResponseWriter, r *http.Request) {
 		serveFile(w, r, filepath.Join(a.opt.ConfigDir, "tts-cache"), r.PathValue("name"))

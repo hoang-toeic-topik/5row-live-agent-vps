@@ -17,10 +17,10 @@ They are never printed or written anywhere.
   python3 tools/gen_voicepack.py --write-md         # rewrite voicepack/LINES.md + SOUND.md
   python3 tools/gen_voicepack.py --install DIR      # copy pack to DIR/voicepack/
 
-Output: voicepack/out/<voice>/<id>[.<k>].mp3 (loudness-normalised to -16 LUFS
-with ffmpeg; the untouched API audio is kept in voicepack/out/.raw/) and
-voicepack/manifest.json (sha256 per file). voicepack/out/ and the manifest are
-git-ignored: the audio ships in the release zip / audio dir, not in the repo.
+Output: voicepack/pack/<voice>/<id>[.<k>].mp3 (loudness-normalised to -16 LUFS
+with ffmpeg) and voicepack/pack/manifest.json (sha256 per file). voicepack/pack
+is committed and embedded in the exe (package voicepack); the untouched API
+audio is kept in the git-ignored voicepack/.raw/ so re-normalising never pays.
 """
 import argparse
 import hashlib
@@ -342,8 +342,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("env", nargs="?", default=DEFAULT_ENV, help=f"env file (default {DEFAULT_ENV})")
     ap.add_argument("--lines", default=os.path.join(VP, "lines.json"))
-    ap.add_argument("--out", default=os.path.join(VP, "out"))
-    ap.add_argument("--manifest", default=os.path.join(VP, "manifest.json"))
+    ap.add_argument("--out", default=os.path.join(VP, "pack"), help="normalised clips (embedded in the exe)")
+    ap.add_argument("--raw", default=os.path.join(VP, ".raw"), help="untouched API audio (resume, git-ignored)")
+    ap.add_argument("--manifest", default=os.path.join(VP, "pack", "manifest.json"))
     ap.add_argument("--dry-run", action="store_true", help="count characters and estimate cost; no API call")
     ap.add_argument("--write-md", action="store_true", help="rewrite voicepack/LINES.md and SOUND.md, then exit")
     ap.add_argument("--install", metavar="AUDIO_DIR", help="copy manifest + clips into AUDIO_DIR/voicepack and exit")
@@ -397,7 +398,7 @@ def main():
         sys.exit(f"missing in {args.env}: {', '.join(missing)}")
     if not shutil.which("ffmpeg"):
         sys.exit("ffmpeg not found (needed for loudness normalisation)")
-    raw_dir = os.path.join(args.out, ".raw")
+    raw_dir = args.raw
     todo = []
     for ln, s in clips(planned):
         if args.voice and ln["voice"] != args.voice:

@@ -17,9 +17,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"io/fs"
 	"math/rand"
 	"os"
-	"path/filepath"
 	"strconv"
 	"strings"
 	"sync"
@@ -129,7 +129,8 @@ type vpManifest struct {
 
 // Voicepack picks and assembles lines. Safe for concurrent use.
 type Voicepack struct {
-	Dir      string
+	Dir      string // label: the disk dir, or "embedded"
+	FS       fs.FS  // pack root: manifest.json, nam/, nu/
 	BadWords []string
 
 	mu     sync.Mutex
@@ -143,7 +144,13 @@ type Voicepack struct {
 // LoadVoicepack reads <dir>/manifest.json; lines whose clips are missing or
 // do not match their sha256 are left out (those situations fall back to TTS).
 func LoadVoicepack(dir string) (*Voicepack, error) {
-	b, err := os.ReadFile(filepath.Join(dir, "manifest.json"))
+	return LoadVoicepackFS(os.DirFS(dir), dir)
+}
+
+// LoadVoicepackFS loads a pack from any file system (e.g. the embedded one).
+func LoadVoicepackFS(fsys fs.FS, label string) (*Voicepack, error) {
+	dir := label
+	b, err := fs.ReadFile(fsys, "manifest.json")
 	if err != nil {
 		return nil, err
 	}
@@ -151,7 +158,7 @@ func LoadVoicepack(dir string) (*Voicepack, error) {
 	if err := json.Unmarshal(b, &m); err != nil {
 		return nil, fmt.Errorf("voicepack manifest: %w", err)
 	}
-	v := &Voicepack{Dir: dir, bySit: map[string][]*vpLine{}, shared: map[string]*vpLine{}, last: map[string]string{},
+	v := &Voicepack{Dir: dir, FS: fsys, bySit: map[string][]*vpLine{}, shared: map[string]*vpLine{}, last: map[string]string{},
 		rnd: rand.New(rand.NewSource(time.Now().UnixNano()))}
 	bad := 0
 	for i := range m.Lines {
@@ -178,7 +185,7 @@ func (v *Voicepack) filesOK(ln *vpLine) bool {
 		if !validRel(s.File) {
 			return false
 		}
-		f, err := os.Open(filepath.Join(v.Dir, filepath.FromSlash(s.File)))
+		f, err := v.FS.Open(s.File)
 		if err != nil {
 			return false
 		}
@@ -204,6 +211,15 @@ func (v *Voicepack) SetBadWords(bad []string) {
 	v.mu.Lock()
 	v.BadWords = append([]string(nil), bad...)
 	v.mu.Unlock()
+}
+
+// HasClip: the pack file exists (checked again at play time).
+func (v *Voicepack) HasClip(rel string) bool {
+	if v == nil || !validRel(rel) {
+		return false
+	}
+	st, err := fs.Stat(v.FS, rel)
+	return err == nil && !st.IsDir()
 }
 
 // Lines is how many usable lines were loaded.

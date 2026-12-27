@@ -56,18 +56,44 @@ func TestSayUsesPackThenFallsBack(t *testing.T) {
 		return audio.Cue{}
 	}
 
-	// no pack yet: TTS fallback (TTS is off in tests, so nothing plays) and
-	// lines without a fallback are skipped
-	if a.say("", "", audio.PrioTop, "", 0, line{sit: audio.SitWelcome}) {
-		t.Fatal("empty fallback without a pack must not enqueue")
+	// the pack embedded in the exe is loaded by default: every situation builds
+	if n := a.Audio.Pack().Lines(); n < 150 || a.Audio.Pack().Dir != "embedded" {
+		t.Fatalf("embedded pack: %d lines from %q", n, a.Audio.Pack().Dir)
+	}
+	if !a.say("", "", audio.PrioTop, "", 0, line{sit: audio.SitMovePlayed, side: "o", vars: audio.Vars{Cell: "H8"}}) {
+		t.Fatal("embedded move line not enqueued")
+	}
+	c := get()
+	if len(c.URLs) != 3 || !strings.HasPrefix(c.URLs[0], "/media/vp/nam/move.") || c.URLs[1] != "/media/vp/nam/letter.H.mp3" || c.URLs[2] != "/media/vp/nam/num.8.mp3" {
+		t.Fatalf("embedded urls %v", c.URLs)
+	}
+	resp, err := http.Get(ui.URL + c.URLs[1])
+	if err != nil || resp.StatusCode != 200 || resp.Header.Get("Content-Type") != "audio/mpeg" {
+		t.Fatalf("embedded clip: %v %v", err, resp)
+	}
+	resp.Body.Close()
+
+	// pack off: lines without a TTS fallback are skipped
+	cfg := a.cfg.Get()
+	cfg.Voicepack = false
+	if err := a.cfg.Set(cfg); err != nil {
+		t.Fatal(err)
+	}
+	a.applyVoice(a.cfg.Get())
+	if a.Audio.Pack() != nil || a.say("", "", audio.PrioTop, "", 0, line{sit: audio.SitWelcome}) {
+		t.Fatal("pack off must not speak pack lines")
+	}
+	cfg.Voicepack = true
+	if err := a.cfg.Set(cfg); err != nil {
+		t.Fatal(err)
 	}
 
-	installPack(t, a)
+	installPack(t, a) // a pack in <audioDir>/voicepack overrides the embedded one
 	// TTS off and no Piper: the name becomes the generic clip
 	if !a.say("Chào Lan", "", audio.PrioTop, "", 0, line{sit: audio.SitWelcome, vars: audio.Vars{Name: audio.Who{Name: "Lan"}}}) {
 		t.Fatal("not enqueued")
 	}
-	c := get()
+	c = get()
 	if got := strings.Join(c.URLs, " "); got != "/media/vp/nu/welcome.01.1.mp3 /media/vp/nu/name.generic.mp3 /media/vp/nu/welcome.01.2.mp3" {
 		t.Fatalf("urls %q", got)
 	}
@@ -88,7 +114,7 @@ func TestSayUsesPackThenFallsBack(t *testing.T) {
 	}
 
 	// turning the pack off in config unloads it
-	cfg := a.cfg.Get()
+	cfg = a.cfg.Get()
 	cfg.Voicepack = false
 	if err := a.cfg.Set(cfg); err != nil {
 		t.Fatal(err)

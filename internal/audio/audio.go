@@ -60,9 +60,8 @@ type Settings struct {
 	CacheDir string
 	TTSMode  string // auto|elevenlabs|system|off
 	BadWords []string
-	// PackDir is the voice pack dir (<AudioDir>/voicepack); NameSpeakers maps
-	// a pack voice (nam/nu) to a Piper speaker id for multi-speaker models.
-	PackDir      string
+	// NameSpeakers maps a pack voice (nam/nu) to a Piper speaker id for
+	// multi-speaker models.
 	NameSpeakers map[string]string
 }
 
@@ -481,15 +480,12 @@ func (genericOnly) Synth(context.Context, string, Options, string) (string, erro
 // resolveParts turns a voice-pack sequence into overlay URLs. ok=false when a
 // pack clip is missing on disk (the caller falls back to TTS for the line).
 func (m *Manager) resolveParts(ctx context.Context, s Settings, parts []Part) ([]string, bool) {
-	if s.PackDir == "" {
+	pack := m.Pack()
+	if pack == nil {
 		return nil, false
 	}
 	clipURL := func(rel string) (string, bool) {
-		if !validRel(rel) {
-			return "", false
-		}
-		st, err := os.Stat(filepath.Join(s.PackDir, filepath.FromSlash(rel)))
-		if err != nil || st.IsDir() {
+		if !pack.HasClip(rel) {
 			return "", false
 		}
 		return "/media/vp/" + rel, true

@@ -13,7 +13,9 @@
 *.secret
 *.dpapi
 tts-cache/
-# voice pack audio is generated locally and shipped in the release zip, never committed
+# voice pack: voicepack/pack (normalised mp3 + manifest) is committed and embedded in the exe;
+# the raw API audio and old output dirs stay local
+/voicepack/.raw/
 /voicepack/out/
 /voicepack/manifest.json
 __pycache__/
