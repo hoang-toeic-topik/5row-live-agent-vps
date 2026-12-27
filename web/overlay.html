@@ -506,14 +506,25 @@
     bgm.onerror = () => setTimeout(() => { if (music.on && bgm.dataset.src) { bgm.src = bgm.dataset.src; bgmPlay(); } }, 5000);
     setInterval(bgmPlay, 5000); // resume after a stall / device change
   }
+  // A cue is one file (c.url) or a voice-pack sequence (c.urls: fixed clips +
+  // the viewer's name + cell letters/numbers) played back-to-back; "ended" is
+  // reported once, after the last part. A broken part is skipped.
   function play(c) {
     if (cur) { try { cur.pause(); } catch (e) {} if (curId) done(curId); }
-    const a = new Audio(c.url); a.volume = Math.max(0, Math.min(1, c.volume ?? 1));
-    cur = a; curId = c.id;
-    bgmTo(bgmTarget());
+    const vol = Math.max(0, Math.min(1, c.volume ?? 1));
+    const parts = (c.urls && c.urls.length ? c.urls : [c.url]).map(u => { const a = new Audio(u); a.preload = 'auto'; a.volume = vol; return a; });
+    curId = c.id; let i = 0;
     const fin = () => { if (curId === c.id) { cur = null; curId = null; done(c.id); bgmTo(bgmTarget()); } };
-    a.onended = fin; a.onerror = fin;
-    a.play().catch(() => { $('audiohint').style.display = 'block'; fin(); });
+    const step = () => {
+      if (curId !== c.id) return;
+      if (i >= parts.length) { fin(); return; }
+      const a = parts[i++]; cur = a;
+      a.onended = step; a.onerror = step;
+      a.play().catch(e => { if (e && e.name === 'NotAllowedError') { $('audiohint').style.display = 'block'; fin(); } else step(); });
+    };
+    cur = parts[0];
+    bgmTo(bgmTarget());
+    step();
   }
   $('audiohint').onclick = () => { $('audiohint').style.display = 'none'; new Audio().play().catch(() => {}); bgmPlay(); };
 

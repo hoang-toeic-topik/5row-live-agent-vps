@@ -120,6 +120,20 @@ type Config struct {
 	// IdleInviteEverySec: with no match and nobody in line (no AI or bot
 	// game is started then), the IdleInvite line plays this often (0 = off).
 	IdleInviteEverySec int `json:"idleInviteEverySec"`
+
+	// Voice pack: fixed lines pre-generated with ElevenLabs in
+	// <AudioDir>/voicepack (tools/gen_voicepack.py), names read by Piper.
+	// Off, or no pack installed = the TTS templates above.
+	Voicepack bool `json:"voicepack"`
+	// Piper (offline TTS for names only). Empty PiperPath/PiperModel = look
+	// for piper(.exe) and vi_VN-*.onnx in <AudioDir>/piper. PiperArgs go
+	// before -m (e.g. ["-m","piper"] when PiperPath is python.exe).
+	// PiperSpeakerNam/Nu: speaker ids for multi-speaker models ("" = default).
+	PiperPath       string   `json:"piperPath"`
+	PiperArgs       []string `json:"piperArgs"`
+	PiperModel      string   `json:"piperModel"`
+	PiperSpeakerNam string   `json:"piperSpeakerNam"`
+	PiperSpeakerNu  string   `json:"piperSpeakerNu"`
 }
 
 // BoardThemes are the overlay's board looks, BoardNumberings its two numberings.
@@ -191,6 +205,7 @@ func Default() Config {
 		BoardNumbering:          "coords",
 		CamSlot:                 true,
 		CamLive:                 true,
+		Voicepack:               true,
 		BadWords:                []string{"đm", "dm", "vcl", "vkl", "cặc", "lồn", "địt", "fuck", "shit", "bitch", "nigger"},
 	}
 }
@@ -241,6 +256,7 @@ func (s *Store) Get() Config {
 	c := s.cur
 	c.AudioClips = cloneMap(s.cur.AudioClips)
 	c.BadWords = append([]string(nil), s.cur.BadWords...)
+	c.PiperArgs = append([]string(nil), s.cur.PiperArgs...)
 	return c
 }
 
@@ -301,6 +317,19 @@ func (c Config) Sanitised() Config {
 		}
 	}
 	c.VoiceX, c.VoiceO = strings.TrimSpace(c.VoiceX), strings.TrimSpace(c.VoiceO)
+	c.PiperPath, c.PiperModel = strings.TrimSpace(c.PiperPath), strings.TrimSpace(c.PiperModel)
+	for _, sp := range []*string{&c.PiperSpeakerNam, &c.PiperSpeakerNu} {
+		*sp = strings.TrimSpace(*sp)
+		for _, r := range *sp {
+			if r < '0' || r > '9' {
+				*sp = ""
+				break
+			}
+		}
+	}
+	if len(c.PiperArgs) > 8 {
+		c.PiperArgs = c.PiperArgs[:8]
+	}
 	clamp(&c.PromoEverySec, 0, 3600)
 	if c.Templates.YourTurn == "Đến lượt {username}, bạn hãy đánh tiếp nhé!" { // old default
 		c.Templates.YourTurn = Default().Templates.YourTurn

@@ -82,5 +82,11 @@
   "thanksViewerCooldownSec": 30,
   "thanksSpeakCooldownSec": 45,
   "rankPraiseEverySec": 75,
-  "idleInviteEverySec": 60
+  "idleInviteEverySec": 60,
+  "voicepack": true,
+  "piperPath": "",
+  "piperArgs": null,
+  "piperModel": "",
+  "piperSpeakerNam": "",
+  "piperSpeakerNu": ""
 }

@@ -49,6 +49,15 @@ func (a *App) Handler(web fs.FS) http.Handler {
 	mux.HandleFunc("GET /media/clip/{name}", func(w http.ResponseWriter, r *http.Request) {
 		serveFile(w, r, a.cfg.Get().AudioDir, r.PathValue("name"))
 	})
+	mux.HandleFunc("GET /media/vp/{voice}/{name}", func(w http.ResponseWriter, r *http.Request) {
+		v := r.PathValue("voice")
+		if v != audio.VoiceNam && v != audio.VoiceNu {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Cache-Control", "max-age=3600")
+		serveFile(w, r, filepath.Join(a.cfg.Get().AudioDir, "voicepack", v), r.PathValue("name"))
+	})
 	mux.HandleFunc("GET /media/tts/{name}", func(w http.ResponseWriter, r *http.Request) {
 		serveFile(w, r, filepath.Join(a.opt.ConfigDir, "tts-cache"), r.PathValue("name"))
 	})
@@ -70,6 +79,7 @@ func (a *App) Handler(web fs.FS) http.Handler {
 		}
 		c = a.cfg.Get()
 		a.Audio.Configure(a.audioSettings(c))
+		a.applyVoice(c)
 		a.Logf("config saved")
 		a.publishState()
 		writeJSON(w, 200, c)
@@ -231,6 +241,27 @@ func (a *App) Handler(web fs.FS) http.Handler {
 			return fmt.Errorf("text blocked by the word filter")
 		}
 		a.Audio.Enqueue(audio.Item{Text: in.Text, Priority: audio.PrioTop}, 0)
+		return nil
+	})
+	act("/api/audio/line", func(r *http.Request) error {
+		// Operator test of one voice-pack situation with sample names/cell.
+		var in struct {
+			Situation string `json:"situation"`
+			Side      string `json:"side"`
+		}
+		_ = json.NewDecoder(http.MaxBytesReader(nil, r.Body, 4096)).Decode(&in)
+		if a.Audio.Muted() {
+			return fmt.Errorf("audio is muted")
+		}
+		if a.Audio.Pack() == nil {
+			return fmt.Errorf("no voice pack installed in <audio dir>/voicepack")
+		}
+		if in.Side != "x" && in.Side != "o" {
+			in.Side = ""
+		}
+		if !a.say("", "", audio.PrioTop, "", 0, line{sit: in.Situation, side: in.Side, vars: sampleVars()}) {
+			return fmt.Errorf("no usable line for %q", in.Situation)
+		}
 		return nil
 	})
 	act("/api/audio/mute", func(r *http.Request) error {

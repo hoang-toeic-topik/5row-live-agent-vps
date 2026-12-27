@@ -6,6 +6,7 @@ package audio
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -26,9 +27,12 @@ const (
 )
 
 type Item struct {
-	Text     string // spoken via TTS (already filtered)
-	Clip     string // static clip file name in the audio dir
-	Voice    string // TTS voice for this line ("" = Settings.Voice)
+	Text  string // spoken via TTS (already filtered)
+	Clip  string // static clip file name in the audio dir
+	Voice string // TTS voice for this line ("" = Settings.Voice)
+	// Parts, when set, is a voice-pack sequence played back-to-back; Text is
+	// then only the fallback spoken by TTS if a clip is missing.
+	Parts    []Part
 	Priority int
 	Key      string // cooldown key ("" = none)
 	created  time.Time
@@ -37,10 +41,11 @@ type Item struct {
 
 // Cue is what the overlay receives.
 type Cue struct {
-	ID     string  `json:"id"`
-	URL    string  `json:"url"`
-	Text   string  `json:"text,omitempty"`
-	Volume float64 `json:"volume"`
+	ID     string   `json:"id"`
+	URL    string   `json:"url"`
+	URLs   []string `json:"urls,omitempty"` // a sequence: play back-to-back, report "ended" after the last
+	Text   string   `json:"text,omitempty"`
+	Volume float64  `json:"volume"`
 }
 
 type Settings struct {
@@ -55,12 +60,18 @@ type Settings struct {
 	CacheDir string
 	TTSMode  string // auto|elevenlabs|system|off
 	BadWords []string
+	// PackDir is the voice pack dir (<AudioDir>/voicepack); NameSpeakers maps
+	// a pack voice (nam/nu) to a Piper speaker id for multi-speaker models.
+	PackDir      string
+	NameSpeakers map[string]string
 }
 
 type Status struct {
 	Muted      bool   `json:"muted"`
 	TTS        string `json:"tts"`
 	TTSOK      bool   `json:"ttsOk"`
+	NameTTS    string `json:"nameTts"`   // piper | sapi | espeak | generic (names in voice-pack lines)
+	PackLines  int    `json:"packLines"` // usable voice-pack lines (0 = TTS only)
 	Queue      int    `json:"queue"`
 	Playing    string `json:"playing,omitempty"`
 	Played     int64  `json:"played"`
@@ -72,6 +83,9 @@ type Status struct {
 type Manager struct {
 	ElevenLabs *ElevenLabs
 	System     TTS
+	// Names reads viewer names inside voice-pack lines (Piper); System is its
+	// fallback, then the pack's generic "bạn mới" clip.
+	Names TTS
 	// Play hands a cue to the overlay; returns how many clients got it.
 	Play func(Cue) int
 	Logf func(string, ...any)
@@ -87,6 +101,21 @@ type Manager struct {
 	st          Status
 	playing     string
 	stopping    chan struct{}
+	pack        *Voicepack
+}
+
+// SetPack installs (or, with nil, removes) the voice pack.
+func (m *Manager) SetPack(v *Voicepack) {
+	m.mu.Lock()
+	m.pack = v
+	m.mu.Unlock()
+}
+
+// Pack is the installed voice pack (nil = none).
+func (m *Manager) Pack() *Voicepack {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return m.pack
 }
 
 func NewManager(s Settings) *Manager {
@@ -259,6 +288,8 @@ func (m *Manager) Status() Status {
 	t := m.tts(set)
 	s.TTS = t.Name()
 	s.TTSOK = t.Name() != "log-only"
+	s.NameTTS = m.nameTTS(set).Name()
+	s.PackLines = m.Pack().Lines()
 	return s
 }
 
@@ -299,7 +330,17 @@ func (m *Manager) playOne(ctx context.Context, it *Item) {
 	set := m.set
 	m.mu.Unlock()
 	var url string
-	if it.Clip != "" {
+	var urls []string
+	if len(it.Parts) > 0 {
+		if u, ok := m.resolveParts(ctx, set, it.Parts); ok {
+			urls, url = u, u[0]
+		} else {
+			m.logf("audio: voice-pack clip missing, falling back to TTS: %s", it.Text)
+		}
+	}
+	if url != "" {
+		// voice-pack sequence resolved
+	} else if it.Clip != "" {
 		name := filepath.Base(it.Clip)
 		if st, err := os.Stat(filepath.Join(set.AudioDir, name)); err != nil || st.IsDir() {
 			return // clip not installed: silently skip (TTS line follows separately)
@@ -352,7 +393,7 @@ func (m *Manager) playOne(ctx context.Context, it *Item) {
 	}
 	n := 0
 	if m.Play != nil {
-		n = m.Play(Cue{ID: id, URL: url, Text: it.Text, Volume: float64(set.Volume) / 100})
+		n = m.Play(Cue{ID: id, URL: url, URLs: urls, Text: it.Text, Volume: float64(set.Volume) / 100})
 	}
 	if n == 0 {
 		m.mu.Lock()
@@ -367,7 +408,11 @@ func (m *Manager) playOne(ctx context.Context, it *Item) {
 	m.logf("audio: playing %s", url)
 	// Never block the queue on a lost "ended", but never start the next line
 	// while this one may still be playing (the overlay would cut it off).
-	timeout := time.NewTimer(playTimeout(it.Text, set.Rate))
+	wait := playTimeout(it.Text, set.Rate)
+	if len(urls) > 0 {
+		wait = seqTimeout(len(urls))
+	}
+	timeout := time.NewTimer(wait)
 	defer timeout.Stop()
 	for {
 		select {
@@ -399,6 +444,105 @@ func playTimeout(text string, rate float64) time.Duration {
 		d = 90 * time.Second
 	}
 	return d
+}
+
+// seqTimeout: a voice-pack sequence of n clips (each a few seconds at most).
+func seqTimeout(n int) time.Duration {
+	d := 5*time.Second + time.Duration(n)*2500*time.Millisecond
+	if d < 15*time.Second {
+		d = 15 * time.Second
+	}
+	if d > 90*time.Second {
+		d = 90 * time.Second
+	}
+	return d
+}
+
+// nameTTS: Piper when installed, else the system voice, else none (the
+// generic clip is used).
+func (m *Manager) nameTTS(s Settings) TTS {
+	if m.Names != nil && m.Names.Available() {
+		return m.Names
+	}
+	if s.TTSMode != "off" && m.System != nil && m.System.Available() {
+		return m.System
+	}
+	return genericOnly{}
+}
+
+type genericOnly struct{}
+
+func (genericOnly) Name() string    { return "generic" }
+func (genericOnly) Available() bool { return false }
+func (genericOnly) Synth(context.Context, string, Options, string) (string, error) {
+	return "", errors.New("no name TTS")
+}
+
+// resolveParts turns a voice-pack sequence into overlay URLs. ok=false when a
+// pack clip is missing on disk (the caller falls back to TTS for the line).
+func (m *Manager) resolveParts(ctx context.Context, s Settings, parts []Part) ([]string, bool) {
+	if s.PackDir == "" {
+		return nil, false
+	}
+	clipURL := func(rel string) (string, bool) {
+		if !validRel(rel) {
+			return "", false
+		}
+		st, err := os.Stat(filepath.Join(s.PackDir, filepath.FromSlash(rel)))
+		if err != nil || st.IsDir() {
+			return "", false
+		}
+		return "/media/vp/" + rel, true
+	}
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if p.Clip != "" {
+			u, ok := clipURL(p.Clip)
+			if !ok {
+				return nil, false
+			}
+			out = append(out, u)
+			continue
+		}
+		if p.Name == "" {
+			return nil, false
+		}
+		if u := m.synthName(ctx, s, p); u != "" {
+			out = append(out, u)
+			continue
+		}
+		u, ok := clipURL(p.Fallback)
+		if !ok {
+			return nil, false
+		}
+		out = append(out, u)
+	}
+	return out, len(out) > 0
+}
+
+// synthName reads a (sanitised) name with Piper, else the system voice; ""
+// when neither works.
+func (m *Manager) synthName(ctx context.Context, s Settings, p Part) string {
+	try := func(t TTS, opt Options) string {
+		if t == nil || !t.Available() {
+			return ""
+		}
+		sctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+		defer cancel()
+		name, err := t.Synth(sctx, p.Name, opt, s.CacheDir)
+		if err != nil {
+			m.setErr(err)
+			return ""
+		}
+		return "/media/tts/" + name
+	}
+	if u := try(m.Names, Options{Voice: s.NameSpeakers[p.Voice]}); u != "" {
+		return u
+	}
+	if s.TTSMode == "off" {
+		return ""
+	}
+	return try(m.System, Options{Rate: s.Rate})
 }
 
 // --- text helpers ---

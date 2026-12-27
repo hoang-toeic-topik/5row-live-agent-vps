@@ -93,11 +93,11 @@ func (a *App) now() time.Time {
 	return time.Now()
 }
 
-func (a *App) speak(it audio.Item, cool time.Duration) {
+func (a *App) speak(it audio.Item, cool time.Duration) bool {
 	if a.onSpeak != nil {
 		a.onSpeak(it)
 	}
-	a.Audio.Enqueue(it, cool)
+	return a.Audio.Enqueue(it, cool)
 }
 
 func (a *App) resetLeader() {
@@ -204,7 +204,7 @@ func (a *App) idleInvite(now time.Time) {
 	}
 	a.lb.lastIdle = now
 	a.mu.Unlock()
-	a.speak(audio.Item{Text: c.Templates.IdleInvite, Priority: audio.PrioLow, Key: "idleinvite"}, 0)
+	a.say(c.Templates.IdleInvite, "", audio.PrioLow, "idleinvite", 0, line{sit: audio.SitWaiting})
 	a.Logf("board: nobody in line, idle invitation")
 }
 
@@ -295,6 +295,12 @@ func (a *App) flushThanks(now time.Time) bool {
 	a.Logf("thanks: batch of %d", len(pend))
 	if speak {
 		var names []string
+		var whos []audio.Who // voice pack: up to 3 names, then "và mọi người"
+		for i, p := range pend {
+			if i < 4 {
+				whos = append(whos, audio.Who{Name: p.name})
+			}
+		}
 		for _, p := range pend {
 			if len(names) == 2 {
 				break
@@ -312,7 +318,12 @@ func (a *App) flushThanks(now time.Time) bool {
 		case anyShare:
 			action = "chia sẻ live"
 		}
-		a.speak(audio.Item{Text: audio.Fill(c.Templates.Thanks, map[string]string{"names": who, "action": action}), Priority: audio.PrioLow, Key: "thanks"}, 0)
+		sit := audio.SitThanksLike
+		if anyShare && !anyLike {
+			sit = audio.SitThanksShare
+		}
+		a.say(audio.Fill(c.Templates.Thanks, map[string]string{"names": who, "action": action}), "", audio.PrioLow, "thanks", 0,
+			line{sit: sit, vars: audio.Vars{Names: whos}})
 	}
 	return true
 }
@@ -353,7 +364,12 @@ func (a *App) boardTick(now time.Time) {
 			}
 			a.toast("rank", fmt.Sprintf("⬆ %s vừa lên hạng %d!", r.Name, r.Rank))
 			if tpl != "" {
-				a.speak(audio.Item{Text: audio.Fill(tpl, map[string]string{"username": audio.SpeakableName(r.Name, c.BadWords), "rank": fmt.Sprint(r.Rank)}), Priority: audio.PrioLow, Key: "rankup"}, 0)
+				sit := audio.SitRankUp
+				if r.Rank == 1 {
+					sit = audio.SitRankTop
+				}
+				a.say(audio.Fill(tpl, map[string]string{"username": audio.SpeakableName(r.Name, c.BadWords), "rank": fmt.Sprint(r.Rank)}), "", audio.PrioLow, "rankup", 0,
+					line{sit: sit, vars: audio.Vars{Name: audio.Who{Name: r.Name}}})
 			}
 			a.Logf("board: praised %s for #%d", r.ID, r.Rank)
 			changed = true
@@ -448,6 +464,8 @@ func (a *App) startInvite(s game.Standing, now time.Time, secs int) {
 	a.mu.Unlock()
 	a.toast("invite", fmt.Sprintf("📣 Mời %s (hạng %d) vào trận — comment bất kỳ trong %ds", s.Name, s.Rank, secs))
 	if c.Templates.Invite != "" {
+		// TTS, not the voice pack: the call carries the countdown and "comment
+		// anything to accept", which no pack line says yet
 		a.speak(audio.Item{Text: audio.Fill(c.Templates.Invite, map[string]string{"username": audio.SpeakableName(s.Name, c.BadWords), "seconds": fmt.Sprint(secs)}), Priority: audio.PrioHigh, Key: "invite"}, 0)
 	}
 	a.Logf("board: inviting %s (#%d) for %ds", s.ID, s.Rank, secs)

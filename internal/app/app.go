@@ -92,8 +92,9 @@ type App struct {
 	lastWaitPub string
 	lb          leaderState
 
-	clock   func() time.Time // tests; nil = time.Now
-	onSpeak func(audio.Item) // tests: every line handed to the audio queue
+	clock      func() time.Time // tests; nil = time.Now
+	onSpeak    func(audio.Item) // tests: every line handed to the audio queue
+	warnedTurn string           // match/version already warned about the turn timer
 
 	eventCount atomic.Int64
 	actions    chan func(context.Context)
@@ -149,6 +150,7 @@ func New(opt Options) (*App, error) {
 		Language: os.Getenv("ELEVENLABS_LANGUAGE_CODE"),
 	}
 	a.Audio.Play = func(c audio.Cue) int { return a.Hub.PublishAudio(c) }
+	a.applyVoice(c)
 	return a, nil
 }
 
@@ -176,7 +178,45 @@ func (a *App) audioSettings(c config.Config) audio.Settings {
 		Gap: time.Duration(c.AudioGapMs) * time.Millisecond, MaxAge: time.Duration(c.AudioMaxAgeSec) * time.Second,
 		QueueMax: c.AudioQueueLimit, AudioDir: c.AudioDir, CacheDir: filepath.Join(a.opt.ConfigDir, "tts-cache"),
 		TTSMode: c.TTS, BadWords: c.BadWords,
+		PackDir:      filepath.Join(c.AudioDir, "voicepack"),
+		NameSpeakers: map[string]string{audio.VoiceNam: c.PiperSpeakerNam, audio.VoiceNu: c.PiperSpeakerNu},
 	}
+}
+
+// applyVoice (re)loads the voice pack and the Piper name voice from config;
+// called at start and whenever the config is saved.
+func (a *App) applyVoice(c config.Config) {
+	bin, model := c.PiperPath, c.PiperModel
+	if bin == "" || model == "" {
+		fb, fm := audio.FindPiper(filepath.Join(c.AudioDir, "piper"))
+		if bin == "" {
+			bin = fb
+		}
+		if model == "" {
+			model = fm
+		}
+	}
+	a.Audio.Names = &audio.Piper{Bin: bin, Args: c.PiperArgs, Model: model}
+	if !c.Voicepack {
+		a.Audio.SetPack(nil)
+		return
+	}
+	dir := filepath.Join(c.AudioDir, "voicepack")
+	if old := a.Audio.Pack(); old != nil && old.Dir == dir {
+		old.SetBadWords(c.BadWords)
+		return // already loaded; restart the agent after replacing the pack files
+	}
+	vp, err := audio.LoadVoicepack(dir)
+	if err != nil {
+		if !os.IsNotExist(err) {
+			a.Logf("voicepack: %v (using TTS)", err)
+		}
+		a.Audio.SetPack(nil)
+		return
+	}
+	vp.SetBadWords(c.BadWords)
+	a.Audio.SetPack(vp)
+	a.Logf("voicepack: %d lines from %s; names: %s", vp.Lines(), dir, a.Audio.Status().NameTTS)
 }
 
 // Run starts the background loops (heartbeat, event flusher, audio).
@@ -459,7 +499,8 @@ func (a *App) handleEvent(e tikfinity.Event) {
 	cool := func(s int) time.Duration { return time.Duration(s) * time.Second }
 	switch e.Type {
 	case tikfinity.TypeJoin:
-		a.Audio.Enqueue(audio.Item{Text: audio.Fill(c.Templates.Welcome, map[string]string{"username": say}), Priority: audio.PrioLow, Key: "welcome"}, cool(c.WelcomeCooldownSec))
+		a.say(audio.Fill(c.Templates.Welcome, map[string]string{"username": say}), "", audio.PrioLow, "welcome", cool(c.WelcomeCooldownSec),
+			line{sit: audio.SitWelcome, vars: audio.Vars{Name: audio.Who{Name: shown}}})
 	case tikfinity.TypeLike:
 		a.toast("like", fmt.Sprintf("%s ♥ ×%d", shown, e.Likes))
 	case tikfinity.TypeGift:
@@ -469,13 +510,15 @@ func (a *App) handleEvent(e tikfinity.Event) {
 		}
 		a.toast("gift", fmt.Sprintf("%s tặng %s ×%d (+%d điểm)", shown, gift, e.Repeat, pts))
 		a.Audio.Enqueue(audio.Item{Clip: c.AudioClips["gift"], Priority: audio.PrioNormal}, 0)
-		a.Audio.Enqueue(audio.Item{Text: audio.Fill(c.Templates.ThankGift, map[string]string{"username": say, "gift": gift}), Priority: audio.PrioNormal, Key: "thank:" + pid}, cool(c.ThankCooldownSec))
+		a.say(audio.Fill(c.Templates.ThankGift, map[string]string{"username": say, "gift": gift}), "", audio.PrioNormal, "thank:"+pid, cool(c.ThankCooldownSec),
+			line{sit: audio.SitThanksGift, vars: audio.Vars{Name: audio.Who{Name: shown}}})
 	case tikfinity.TypeShare:
 		// thanked in batches (boardTick), never one line per share
 		a.toast(e.Type, shown+" đã chia sẻ")
 	case tikfinity.TypeFollow:
 		a.toast(e.Type, shown+" đã follow")
-		a.Audio.Enqueue(audio.Item{Text: audio.Fill(c.Templates.ThankShare, map[string]string{"username": say}), Priority: audio.PrioLow, Key: "thank:" + pid}, cool(c.ThankCooldownSec))
+		a.say(audio.Fill(c.Templates.ThankShare, map[string]string{"username": say}), "", audio.PrioLow, "thank:"+pid, cool(c.ThankCooldownSec),
+			line{sit: audio.SitFollow, vars: audio.Vars{Name: audio.Who{Name: shown}}})
 	case tikfinity.TypeComment:
 		if game.IsPlayCommand(e.Comment) {
 			if !answered {

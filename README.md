@@ -239,6 +239,37 @@ Points are interaction points only, never money: `points.like` per like, `giftPe
   used for the "your turn" and "winner" lines of that side; empty means `voice`. Everything else
   (welcome, thanks, match start, promo, draw) uses `voice`. SAPI/espeak ignore them (one vi voice).
 
+## Voice pack (ElevenLabs once, Piper for names)
+
+All fixed lines are generated with ElevenLabs **once**, in two voices: `nu` (female, lines about X)
+and `nam` (male, lines about O; neutral lines alternate). During a LIVE the agent does not call
+ElevenLabs for them. The catalog is `voicepack/lines.json`, and `SOUND.md` / `voicepack/LINES.md` are
+readable versions of it.
+
+- Generate: `python3 tools/gen_voicepack.py --dry-run` prints the character count and a cost estimate
+  without calling the API. Without `--dry-run` it generates only the missing clips (resume, so it never
+  pays twice), normalises them to −16 LUFS with ffmpeg, and writes `voicepack/manifest.json` with a
+  sha256 per file. It reads only `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID_NAM`,
+  `ELEVENLABS_VOICE_ID_NU` and `ELEVENLABS_MODEL_ID`, from the env file given as its argument (default
+  `../.env.elevenlabs`), and never prints them. `--limit 5` tries a few clips first.
+- `voicepack/out/` and the manifest are git-ignored, so the audio is not committed. Package the pack
+  with `python3 tools/gen_voicepack.py --install <audioDir>`, which copies it to `<audioDir>/voicepack/`
+  (or put that folder in the release zip).
+- At runtime the agent loads `<audioDir>/voicepack/manifest.json`. It skips lines whose file is
+  missing or has a wrong sha256. For each event it picks a random variant, never the one it just used,
+  and sends the overlay one cue with a list of URLs (`/media/vp/<voice>/<file>`), which the overlay
+  plays back to back. Cells such as `H8` are built from `letter.H` + `num.8` clips. If the pack has
+  no usable line, it falls back to the TTS templates above.
+- `{name}` is read by **Piper**, a small offline TTS. Set `piperPath` / `piperModel`, or put
+  `piper.exe` and a `vi_VN-*.onnx` (with its `.onnx.json`) into `<audioDir>/piper/`. For
+  piper1-gpl, set `piperPath` to `python.exe` and `piperArgs` to `["-m","piper"]`.
+  `piperSpeakerNam` / `piperSpeakerNu` select speakers in a multi-speaker model. Fallbacks, in order:
+  Windows SAPI, then the pack's "bạn mới" clip. Names are cleaned first: no emoji, symbols or URLs,
+  light leetspeak handling, at most 20 characters. Names that are offensive or can't be pronounced
+  use "bạn mới". Name WAVs are cached in `tts-cache`.
+- `voicepack: false` turns the pack off. `POST /api/audio/line {"situation":"win","side":"x"}` plays
+  one situation with sample names, for testing.
+
 ## Background music
 
 - The audio overlay plays a quiet loop under the voice: `music` (on/off, also the **Nhạc nền** button),

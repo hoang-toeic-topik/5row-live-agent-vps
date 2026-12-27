@@ -119,6 +119,7 @@ func (a *App) tick(ctx context.Context) {
 		return
 	}
 	a.applyView(v)
+	a.warnTimeout(v)
 	if v.Status != api.StatusPlaying && a.serverNow() >= v.HoldUntil {
 		if err := a.client().Release(cctx, v.ID); err != nil && api.Code(err) != "TIKTOK_MATCH_NOT_FOUND" {
 			a.setErr(fmt.Errorf("release: %w", err))
@@ -130,6 +131,27 @@ func (a *App) tick(ctx context.Context) {
 		a.mu.Unlock()
 		a.publishState()
 	}
+}
+
+// warnTimeout: once per turn, when a human mover has ≤10 s left.
+func (a *App) warnTimeout(v *api.View) {
+	if v.Status != api.StatusPlaying || v.DeadlineAt <= 0 || (v.TurnSec > 0 && v.TurnSec <= 15) {
+		return
+	}
+	mv := v.Mover()
+	rem := v.DeadlineAt - a.serverNow()
+	if mv.AI || rem <= 0 || rem > 10_000 {
+		return
+	}
+	k := fmt.Sprint(v.ID, "/", v.Version)
+	a.mu.Lock()
+	if a.warnedTurn == k {
+		a.mu.Unlock()
+		return
+	}
+	a.warnedTurn = k
+	a.mu.Unlock()
+	a.say("", "", audio.PrioHigh, "", 0, line{sit: audio.SitTimeoutWarn, side: v.Turn, vars: audio.Vars{Name: who(mv)}})
 }
 
 func short(id string) string {
@@ -288,13 +310,17 @@ func (a *App) doMove(ctx context.Context, pid, name, cell string) {
 	if err != nil {
 		code := api.Code(err)
 		a.Logf("move %s %s rejected: %s", pid, cell, err)
+		side, key := sideOf(m, pid), "moveerr:"+pid
 		switch code {
 		case "WRONG_TURN":
 			a.toast("warn", fmt.Sprintf("Chưa tới lượt %s", name))
+			a.say("", "", audio.PrioNormal, key, 8*time.Second, line{sit: audio.SitNotYourTurn, side: side})
 		case "CELL_OCCUPIED":
 			a.toast("warn", fmt.Sprintf("Ô %s đã có quân", cell))
+			a.say("", "", audio.PrioNormal, key, 8*time.Second, line{sit: audio.SitCellTaken, side: side, vars: audio.Vars{Cell: cell}})
 		case "BAD_CELL":
 			a.toast("warn", fmt.Sprintf("Ô %s không hợp lệ", cell))
+			a.say("", "", audio.PrioNormal, key, 8*time.Second, line{sit: audio.SitInvalidMove, side: side})
 		case "NOT_A_PLAYER":
 		case "TIKTOK_MATCH_OVER", "TIKTOK_MATCH_NOT_FOUND":
 		case "TIKTOK_MATCH_LOCKED":
@@ -351,15 +377,25 @@ func (a *App) announce(old, v *api.View) {
 		}
 		a.toast("start", fmt.Sprintf("Trận mới: %s (X) vs %s (O)%s", v.X.Name, v.O.Name, label))
 		a.Audio.Enqueue(audio.Item{Clip: c.AudioClips["start"], Priority: audio.PrioHigh}, 0)
-		line := audio.Fill(c.Templates.MatchStart, map[string]string{"x": say(v.X), "o": say(v.O)})
-		if (v.O.AI || v.X.AI) && c.Templates.VsAI != "" {
+		fallback := audio.Fill(c.Templates.MatchStart, map[string]string{"x": say(v.X), "o": say(v.O)})
+		a.mu.Lock()
+		champ := a.champion
+		a.mu.Unlock()
+		start := line{sit: audio.SitMatchStart, vars: audio.Vars{X: who(v.X), O: who(v.O)}}
+		switch {
+		case v.X.AI || v.O.AI: // only after AIWaitSeconds with no second human
 			human := v.X
 			if v.X.AI {
 				human = v.O
 			}
-			line = audio.Fill(c.Templates.VsAI, map[string]string{"username": say(human)})
+			if c.Templates.VsAI != "" {
+				fallback = audio.Fill(c.Templates.VsAI, map[string]string{"username": say(human)})
+			}
+			start = line{sit: audio.SitVsAI, vars: audio.Vars{Name: who(human)}}
+		case champ.ID != "" && champ.ID == v.O.ID:
+			start.sit = audio.SitChampion // winner stays on: O defends, the challenger (X) moves first
 		}
-		a.speak(audio.Item{Text: line, Priority: audio.PrioHigh}, 0)
+		a.say(fallback, "", audio.PrioHigh, "", 0, start)
 	}
 	if !isNew && len(v.Moves) > len(old.Moves) && len(v.Moves) > 0 {
 		last := v.Moves[len(v.Moves)-1]
@@ -379,15 +415,21 @@ func (a *App) announce(old, v *api.View) {
 			if len(v.Moves) > 0 {
 				cell = CellName(v.Moves[len(v.Moves)-1])
 			}
-			line := c.Templates.YourTurn
+			tpl := c.Templates.YourTurn
 			if cell == "" { // no move yet: drop the "{prev} đã đánh {cell}." sentence
-				if i := strings.Index(line, "{cell}"); i >= 0 {
-					if j := strings.IndexAny(line[i:], ".!"); j >= 0 {
-						line = strings.TrimSpace(line[i+j+1:])
+				if i := strings.Index(tpl, "{cell}"); i >= 0 {
+					if j := strings.IndexAny(tpl[i:], ".!"); j >= 0 {
+						tpl = strings.TrimSpace(tpl[i+j+1:])
 					}
 				}
 			}
-			a.Audio.Enqueue(audio.Item{Text: audio.Fill(line, map[string]string{"username": say(mv), "prev": say(prev), "cell": spokenCell(cell)}), Voice: voiceOf(v.Turn), Priority: audio.PrioHigh, Key: "turn"}, 0)
+			// voice pack: "[O] đánh H8." in the mover's voice + "Mời [tên]…" in the next player's voice
+			var lines []line
+			if cell != "" {
+				lines = append(lines, line{sit: audio.SitMovePlayed, side: sideOf(v, prev.ID), vars: audio.Vars{Cell: cell}})
+			}
+			lines = append(lines, line{sit: audio.SitYourTurn, side: v.Turn, vars: audio.Vars{Name: who(mv)}})
+			a.say(audio.Fill(tpl, map[string]string{"username": say(mv), "prev": say(prev), "cell": spokenCell(cell)}), voiceOf(v.Turn), audio.PrioHigh, "turn", 0, lines...)
 		}
 	}
 	if v.Status != api.StatusPlaying && (isNew || old.Status == api.StatusPlaying) {
@@ -397,6 +439,7 @@ func (a *App) announce(old, v *api.View) {
 			a.champion = game.Viewer{}
 			a.mu.Unlock()
 			a.toast("result", "Trận đấu đã dừng")
+			a.say("", "", audio.PrioTop, "", 0, line{sit: audio.SitCancelled})
 		case v.Winner == "x" || v.Winner == "o":
 			w := v.X
 			if v.Winner == "o" {
@@ -425,13 +468,25 @@ func (a *App) announce(old, v *api.View) {
 			}
 			a.mu.Unlock()
 			a.Audio.Enqueue(audio.Item{Clip: c.AudioClips["win"], Priority: audio.PrioTop}, 0)
-			a.Audio.Enqueue(audio.Item{Text: audio.Fill(c.Templates.Win, map[string]string{"username": say(w)}), Voice: voiceOf(v.Winner), Priority: audio.PrioTop}, 0)
+			loser, lside := v.O, "o"
+			if v.Winner == "o" {
+				loser, lside = v.X, "x"
+			}
+			var lines []line
+			if v.Reason == "TIMEOUT" && !loser.AI {
+				lines = append(lines, line{sit: audio.SitTimeoutLoss, side: lside, vars: audio.Vars{Name: who(loser)}})
+			}
+			lines = append(lines, line{sit: audio.SitWin, side: v.Winner, vars: audio.Vars{Name: who(w)}})
+			if !loser.AI {
+				lines = append(lines, line{sit: audio.SitLose, side: lside, vars: audio.Vars{Name: who(loser)}})
+			}
+			a.say(audio.Fill(c.Templates.Win, map[string]string{"username": say(w)}), voiceOf(v.Winner), audio.PrioTop, "", 0, lines...)
 		default:
 			a.mu.Lock()
 			a.champion = game.Viewer{} // a draw clears the champion
 			a.mu.Unlock()
 			a.toast("result", "Hòa!")
-			a.Audio.Enqueue(audio.Item{Text: c.Templates.Draw, Priority: audio.PrioTop}, 0)
+			a.say(c.Templates.Draw, "", audio.PrioTop, "", 0, line{sit: audio.SitDraw})
 		}
 		a.Logf("match %s ended: %s winner=%q reason=%s", short(v.ID), v.Status, v.Winner, v.Reason)
 	}
@@ -466,11 +521,13 @@ func (a *App) promo() {
 	a.lastPromo = time.Now()
 	a.mu.Unlock()
 	text := c.Templates.Promo
+	lines := []line{{sit: audio.SitPromo}}
 	if st := a.board.Ranked(a.now(), a.excluded()); len(st) > 0 && st[0].Points > 0 && c.Templates.Leader != "" {
 		text += " " + audio.Fill(c.Templates.Leader, map[string]string{"username": audio.SpeakableName(st[0].Name, c.BadWords), "points": fmt.Sprint(st[0].Points)})
+		lines = append(lines, line{sit: audio.SitNextUp, vars: audio.Vars{Name: audio.Who{Name: st[0].Name}}})
 	}
 	a.toast("info", "🏆 Hạng 1 bảng xếp hạng → vào trận tiếp theo")
-	a.Audio.Enqueue(audio.Item{Text: text, Priority: audio.PrioLow, Key: "promo"}, 0)
+	a.say(text, "", audio.PrioLow, "promo", 0, lines...)
 }
 
 // CurrentPlayers implements sim.Game.
