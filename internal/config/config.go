@@ -255,8 +255,10 @@ func (s *Store) Get() Config {
 	defer s.mu.Unlock()
 	c := s.cur
 	c.AudioClips = cloneMap(s.cur.AudioClips)
-	c.BadWords = append([]string(nil), s.cur.BadWords...)
-	c.PiperArgs = append([]string(nil), s.cur.PiperArgs...)
+	// never nil: the operator UI reads JSON null as a text field and would send
+	// back a string, which the PUT /api/config decoder rejects
+	c.BadWords = append([]string{}, s.cur.BadWords...)
+	c.PiperArgs = append([]string{}, s.cur.PiperArgs...)
 	return c
 }
 
