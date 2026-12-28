@@ -189,6 +189,7 @@ func (a *App) Handler(web fs.FS) http.Handler {
 		a.publishState()
 		return nil
 	})
+	act("/api/overlay/open", func(*http.Request) error { return a.OpenOverlayWindow() })
 	act("/api/emergency-stop", func(*http.Request) error { a.EmergencyStop(); return nil })
 	act("/api/session/reset", func(*http.Request) error { a.ResetSession(); return nil })
 	act("/api/sim/event", func(r *http.Request) error {

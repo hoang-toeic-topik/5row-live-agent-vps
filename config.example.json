@@ -88,5 +88,6 @@
   "piperArgs": null,
   "piperModel": "",
   "piperSpeakerNam": "",
-  "piperSpeakerNu": ""
+  "piperSpeakerNu": "",
+  "overlayWindow": true
 }

@@ -35,6 +35,7 @@ func main() {
 	}
 	addr := flag.String("addr", "127.0.0.1:19190", "UI/overlay listen address (loopback only)")
 	noBrowser := flag.Bool("no-browser", false, "do not open the operator UI in the browser")
+	noOverlayWin := flag.Bool("no-overlay-window", false, "do not open the overlay window (Chrome/Edge app window with sound autoplay); config overlayWindow")
 	cfgDir := flag.String("config-dir", "", "config directory (default: <UserConfigDir>/5row_tiktok_live)")
 	fake := flag.Bool("fake-backend", false, "run a built-in fake backend (see -fake-addr) and use it (dev/test; nothing leaves this machine)")
 	fakeAddr := flag.String("fake-addr", "127.0.0.1:19191", "listen address of the -fake-backend (loopback only)")
@@ -97,6 +98,7 @@ func main() {
 			log.Printf("simulator: %v", err)
 		}
 	}
+	a.SetupOverlayWindow(*addr, !*noOverlayWin)
 	if !*noBrowser {
 		openBrowser(ui)
 	}

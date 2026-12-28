@@ -12,7 +12,7 @@
   :root {
     --x: #ff3d6e; --xd: #7a1030; --o: #19c3ff; --od: #0b3f6b;
     --gold: #ffe36a; --text: #fff; --muted: #b9c3e6; --ok: #48f59b;
-    --cell: 56px;
+    --cell: 54px;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; }
@@ -32,8 +32,8 @@
 
   /* --- "Truy cập trang 5row.online để đánh ván tiếp theo": slow marquee at the top, under TikTok's header (as /hotseat on 5row.online).
      Two identical halves; the row moves by exactly one half, so the loop has no seam. Duration set from the width (MQ_PX_PER_SEC). */
-  #mq { top: 150px; left: 0; right: 0; height: 78px; overflow: hidden; white-space: nowrap; contain: paint; pointer-events: none; z-index: 6;
-    font-size: 54px; font-weight: 900; line-height: 78px; letter-spacing: .01em; color: #39351F;
+  #mq { top: 218px; left: 0; right: 0; height: 64px; overflow: hidden; white-space: nowrap; contain: paint; pointer-events: none; z-index: 6;
+    font-size: 46px; font-weight: 900; line-height: 64px; letter-spacing: .01em; color: #39351F;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); }
   .mq-row { display: flex; width: max-content; animation: mq var(--mq-dur, 22s) linear infinite; transform: translate3d(0, 0, 0);
     will-change: transform; backface-visibility: hidden; -webkit-font-smoothing: antialiased; }
@@ -42,8 +42,15 @@
   .mq-item .b5 { color: #0067E6; } .mq-item .bo { color: #F59E0B; }
   @keyframes mq { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
   /* On the dark (neon / light / dark) pages the line sits on an ivory strip so the brand colours read the same. */
-  body:not(.wood) #mq { left: 22px; right: 22px; border-radius: 39px; background: linear-gradient(125deg, #FFF6E2, #F1E2BF); box-shadow: 0 4px 16px #0007;
+  body:not(.wood) #mq { left: 22px; right: 22px; border-radius: 32px; background: linear-gradient(125deg, #FFF6E2, #F1E2BF); box-shadow: 0 4px 16px #0007;
     -webkit-mask-image: none; mask-image: none; }
+
+  /* --- "address bar": 5row.online shown like a browser URL, above the marquee --- */
+  #urlbar { top: 150px; left: 50%; transform: translateX(-50%); height: 60px; padding: 0 30px 0 14px; border-radius: 30px; z-index: 6;
+    display: flex; align-items: center; gap: 14px; background: #fff; border: 2px solid #dadce0; box-shadow: 0 3px 12px #0003;
+    font: 600 34px/1 "Segoe UI", Arial, system-ui, sans-serif; color: #202124; white-space: nowrap; pointer-events: none; }
+  #urlbar img { width: 40px; height: 40px; border-radius: 9px; }
+  #urlbar .sch { color: #5f6368; font-weight: 500; }
 
   /* --- player bar: right under the board --- */
   #players { top: 1384px; left: 22px; right: 22px; height: 84px; display: grid; grid-template-columns: 1fr 86px 1fr; align-items: center; }
@@ -68,7 +75,7 @@
   #vs { text-align: center; font-size: 58px; font-weight: 1000; font-style: italic; color: var(--gold); text-shadow: 0 0 18px #ff6d00, 3px 3px #b35000; transform: rotate(-8deg); }
 
   /* --- board (v2 look: white grid in a neon frame) --- */
-  #frame { top: 240px; left: 50%; transform: translateX(-50%); padding: 12px 14px 14px 8px; border-radius: 30px; background: #141a3a;
+  #frame { top: 288px; left: 50%; transform: translateX(-50%); padding: 12px 14px 14px 8px; border-radius: 30px; background: #141a3a;
     border: 3px solid #90eaff; box-shadow: 0 0 14px #00b4ff, 0 0 40px #156bff, inset 0 0 12px #0077ff55; }
   #board { display: grid; grid-template-columns: 40px repeat(15, var(--cell)); grid-template-rows: 34px repeat(19, var(--cell)); }
   .lbl { color: #9fd8ff; font-size: 25px; font-weight: 800; display: grid; place-items: center; }
@@ -249,6 +256,7 @@
   <div id="audiohint" class="abs">Bấm vào đây để bật âm thanh (trình duyệt chặn tự phát)</div>
   <div id="tag" class="abs">TEST</div>
 
+  <div id="urlbar" class="abs" aria-label="5row.online"><img src="/overlay/assets/5row-icon.svg" alt=""><span><span class="sch">https://</span>5row.online</span></div>
   <div id="mq" class="abs" role="marquee" aria-label="Truy cập trang 5row.online để đánh ván tiếp theo"><div class="mq-row" id="mqrow" aria-hidden="true">
     <span class="mq-half"><span class="mq-item">Truy cập trang <span class="b5">5row</span><span class="bo">.online</span> để đánh ván tiếp theo</span><span class="mq-item">Truy cập trang <span class="b5">5row</span><span class="bo">.online</span> để đánh ván tiếp theo</span></span>
     <span class="mq-half"><span class="mq-item">Truy cập trang <span class="b5">5row</span><span class="bo">.online</span> để đánh ván tiếp theo</span><span class="mq-item">Truy cập trang <span class="b5">5row</span><span class="bo">.online</span> để đánh ván tiếp theo</span></span>
@@ -480,7 +488,7 @@
   // the operator UI), ducked while a voice clip plays, kept playing by a watchdog.
   let music = { on: false, url: '', volume: 0, duck: 0 };
   const bgm = preview ? null : new Audio();
-  if (bgm) { bgm.loop = true; bgm.volume = 0; bgm.preload = 'auto'; }
+  if (bgm) { bgm.loop = true; bgm.volume = 0; bgm.preload = 'auto'; bgm.onplaying = () => { $('audiohint').style.display = 'none'; }; }
   let fadeT = null;
   const bgmTarget = () => music.on ? Math.max(0, Math.min(1, cur ? music.duck : music.volume)) : 0;
   function bgmTo(v) {
@@ -504,7 +512,7 @@
   }
   if (bgm) {
     bgm.onerror = () => setTimeout(() => { if (music.on && bgm.dataset.src) { bgm.src = bgm.dataset.src; bgmPlay(); } }, 5000);
-    setInterval(bgmPlay, 5000); // resume after a stall / device change
+    setInterval(bgmPlay, 3000); // resume after a stall / device change, and retry until autoplay is allowed
   }
   // A cue is one file (c.url) or a voice-pack sequence (c.urls: fixed clips +
   // the viewer's name + cell letters/numbers) played back-to-back; "ended" is
@@ -519,7 +527,7 @@
       if (curId !== c.id) return;
       if (i >= parts.length) { fin(); return; }
       const a = parts[i++]; cur = a;
-      a.onended = step; a.onerror = step;
+      a.onended = step; a.onerror = step; a.onplaying = () => { $('audiohint').style.display = 'none'; };
       a.play().catch(e => { if (e && e.name === 'NotAllowedError') { $('audiohint').style.display = 'block'; fin(); } else step(); });
     };
     cur = parts[0];
@@ -527,6 +535,8 @@
     step();
   }
   $('audiohint').onclick = () => { $('audiohint').style.display = 'none'; new Audio().play().catch(() => {}); bgmPlay(); };
+  // any click / key on the page (e.g. the operator clicks the window once) also unlocks sound
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if ($('audiohint').style.display === 'block') $('audiohint').onclick(); }, true);
 
   function connect() {
     const es = new EventSource('/overlay/events' + (preview ? '?preview=1' : ''));

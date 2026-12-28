@@ -70,6 +70,7 @@
     </div>
     <div class="btns">
       <button class="sec" onclick="window.open('/overlay','overlay')">Preview Overlay</button>
+      <button class="sec" onclick="post('/api/overlay/open')" title="Cửa sổ overlay riêng (Chrome/Edge) tự phát tiếng, không cần bấm. Trong LIVE Studio chọn chụp cửa sổ này.">Mở overlay (tự phát tiếng)</button>
       <button class="sec" onclick="post('/api/audio/test',{})">Test Audio</button>
       <button class="sec" id="bMute" onclick="toggleMute()">Mute</button>
       <button class="sec" id="bMusic" onclick="toggleMusic()">Nhạc nền</button>
@@ -201,7 +202,7 @@ async function refresh() {
 }
 
 // Settings: generic editor for everything except connection fields.
-const skip = new Set(['apiBaseUrl', 'tikfinityUrl', 'simulatorAllowRemote', 'boardTheme', 'boardNumbering', 'camSlot', 'camLive', 'music']);
+const skip = new Set(['apiBaseUrl', 'tikfinityUrl', 'simulatorAllowRemote', 'boardTheme', 'boardNumbering', 'camSlot', 'camLive', 'music', 'overlayWindow']);
 function markLook() {
   if (!cfg) return;
   for (const [box, v] of [['lookTheme', cfg.boardTheme], ['lookNum', cfg.boardNumbering]])

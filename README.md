@@ -31,7 +31,7 @@ desktop session, you also need:
 |---|---|---|
 | 1 | **TikFinity Desktop**, running, signed in to the TikTok account, with its **WebSocket event API** on (default `ws://127.0.0.1:21213/`) | The agent has no TikTok connection of its own. In Real mode it dials `tikfinityUrl` (`internal/tikfinity/client.go`) and reconnects with backoff (1 s up to 30 s) while TikFinity is down. With TikFinity missing, the agent runs but sees no viewers, and the heartbeat reports `tikfinity: down`. |
 | 2 | **TikTok LIVE Studio** (or **OBS**, if the account has third-party streaming access / a stream key), signed in | The agent never streams. LIVE Studio/OBS sends the picture and sound to TikTok. |
-| 3 | A **browser engine that renders the overlay**: the LIVE Studio/OBS *browser (link) source*, **or** a Chrome/Edge window (`--app=http://127.0.0.1:19190/overlay`) captured as a *window source* | The agent does **not** open the overlay. With no `-no-browser` flag it opens only the **operator UI** in the default browser (`main.go` → `rundll32 url.dll,FileProtocolHandler`). The overlay needs WebGL (three.js 3D players; it falls back to plain name tags without it) and `<audio>`. If your LIVE Studio build has no browser source, use the Chrome/Edge window. |
+| 3 | A **browser engine that renders the overlay**: the LIVE Studio/OBS *browser (link) source*, **or** a Chrome/Edge window (`--app=http://127.0.0.1:19190/overlay`) captured as a *window source* | At start the agent **opens the overlay itself** in its own Chrome/Edge app window (`--app=…/overlay --autoplay-policy=no-user-gesture-required`, separate profile in `<configDir>\overlay-browser`), so sound plays **without a click**. Turn it off with `-no-overlay-window` or config `overlayWindow: false`. Separately, unless `-no-browser` is given, it opens the **operator UI** in the default browser. The overlay needs WebGL (three.js 3D players; it falls back to plain name tags without it) and `<audio>`. If your LIVE Studio build has no browser source, use the Chrome/Edge window. |
 | 4 | **A Windows audio output device**. On a VPS with no sound card: the *Windows Audio* service running and a virtual device such as **VB-Audio Virtual Cable** | All agent sound (TTS and music) plays **inside the overlay page**. The TTS engines only write files (ElevenLabs mp3, or SAPI `SetOutputToWaveFile`), and the overlay page plays them. A browser with no audio endpoint may not play or deliver sound at all, so the capture has nothing to pick up. Capture the sound **once**: either the browser source's own audio, or the "CABLE Output" device. Never both, or viewers hear everything twice. |
 | 5 | An **interactive logon** (an RDP session that stays logged in, or auto-logon) | LIVE Studio, TikFinity and the overlay browser are desktop apps. Programs started over SSH or in session 0 die or have no desktop. That is why the autostart task in `install.ps1` runs *at logon, interactive*. |
 | 6 | Outbound HTTPS to `api.5row.online` (and `api.elevenlabs.io` if ElevenLabs is used) | Backend calls (`internal/api`) and TTS (`internal/audio/tts.go`). No inbound port is needed. |
@@ -73,16 +73,17 @@ camera in the bottom-right slot. On a VPS without one, the slot stays see-throug
    put it in the operator UI → Connection → TikFinity WebSocket URL. TikFinity should show "Event API client
    connected" once the agent runs in Real mode.
 7. **Overlay + audio in LIVE Studio (or OBS)**:
-   - preferred: add a **browser/link source** `http://127.0.0.1:19190/overlay` at **1080×1920**, and use
-     its audio;
-   - otherwise: open the overlay in its own window, for example
-     `msedge --app=http://127.0.0.1:19190/overlay --window-size=540,990
-     --autoplay-policy=no-user-gesture-required`, add a **window capture** of it, and capture that
-     application's audio (or "CABLE Output"), **once**.
+   - the agent opens the overlay window **"5Row Overlay"** by itself (Chrome, else Edge; 608×1080,
+     autoplay allowed, so voice and music start without a click). If it was closed, it reopens within a
+     minute, or press **Mở overlay (tự phát tiếng)** in the operator UI;
+   - in LIVE Studio add a **window capture** of "5Row Overlay" and use the **desktop / application audio**
+     (or "CABLE Output"), **once**;
+   - a LIVE Studio/OBS **browser/link source** `http://127.0.0.1:19190/overlay` at 1080×1920 also works,
+     but then start the agent with `-no-overlay-window`, or the sound plays twice.
    - Don't keep a second non-preview overlay tab open: each one plays the sound. The operator UI's
      preview (`/overlay?preview=1`) is always silent.
-   - If the overlay shows a yellow "Bấm vào đây để bật âm thanh" bar, the browser blocked autoplay.
-     Click it once.
+   - If an overlay shows a yellow "Bấm vào đây để bật âm thanh" bar, that browser blocked autoplay
+     (a normal tab, not the agent's window). Click it once, or use the agent's overlay window.
 8. **Go live**: operator UI → Stop Simulator → Reset Session → **Start Agent (Real)** with the
    production token, then **Go LIVE** in LIVE Studio. Check from a phone: like/share to reach #1 on the
    leaderboard, comment anything when called, then a cell like `H8` to play.
@@ -130,6 +131,7 @@ always `<UserConfigDir>\5row_tiktok_live` unless you pass `-config-dir`.
 |---|---|
 | `-addr 127.0.0.1:19190` | UI/overlay address (only loopback addresses are accepted) |
 | `-no-browser` | don't open the operator UI in the default browser |
+| `-no-overlay-window` | don't open the overlay window (Chrome/Edge app window with sound autoplay; also config `overlayWindow`) |
 | `-config-dir DIR` | data dir (default `<UserConfigDir>/5row_tiktok_live`) |
 | `-env-file FILE` | dotenv with `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL_ID`, `ELEVENLABS_LANGUAGE_CODE` |
 | `-fake-backend` | start an in-memory fake backend on `127.0.0.1:19191` and use it (nothing leaves the machine) |
@@ -372,8 +374,11 @@ Trên cùng máy Windows, trong cùng phiên đăng nhập (RDP), còn phải c�
 2. **TikTok LIVE Studio** (hoặc OBS nếu tài khoản có quyền stream bằng phần mềm) để phát live. Agent
    không tự phát.
 3. **Một trình duyệt hiển thị overlay**: nguồn *trình duyệt/link* của LIVE Studio/OBS, hoặc cửa sổ
-   Chrome/Edge `--app=http://127.0.0.1:19190/overlay` rồi chụp cửa sổ. Agent **không** tự mở overlay;
-   nó chỉ mở trang điều khiển (trừ khi có `-no-browser`).
+   Chrome/Edge. Khi chạy, agent **tự mở overlay** trong cửa sổ riêng "5Row Overlay" (Chrome, không có
+   thì Edge, profile riêng) với `--autoplay-policy=no-user-gesture-required`, nên **tự phát tiếng, không
+   cần bấm**. Trong LIVE Studio chọn **chụp cửa sổ** "5Row Overlay" và lấy tiếng desktop/ứng dụng.
+   Lỡ đóng thì agent tự mở lại sau tối đa 1 phút, hoặc bấm **Mở overlay (tự phát tiếng)**. Tắt bằng
+   `-no-overlay-window` (khi dùng nguồn trình duyệt/link của LIVE Studio, để tránh phát tiếng 2 lần).
 4. **Thiết bị âm thanh**: dịch vụ *Windows Audio* phải chạy; VPS không có card âm thanh thì cài
    **VB-Cable**. Toàn bộ tiếng (giọng đọc + nhạc) phát **trong trang overlay**. Chỉ thu tiếng **một lần**
    (hoặc tiếng của nguồn trình duyệt, hoặc "CABLE Output"), nếu không người xem sẽ nghe hai lần.

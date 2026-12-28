@@ -134,6 +134,12 @@ type Config struct {
 	PiperModel      string   `json:"piperModel"`
 	PiperSpeakerNam string   `json:"piperSpeakerNam"`
 	PiperSpeakerNu  string   `json:"piperSpeakerNu"`
+
+	// OverlayWindow: at start the agent opens the overlay in its own
+	// Chrome/Edge app window with autoplay allowed (sound without a click;
+	// separate browser profile in <configDir>/overlay-browser). Capture that
+	// window in TikTok LIVE Studio. The -no-overlay-window flag overrides it.
+	OverlayWindow bool `json:"overlayWindow"`
 }
 
 // BoardThemes are the overlay's board looks, BoardNumberings its two numberings.
@@ -206,6 +212,7 @@ func Default() Config {
 		CamSlot:                 true,
 		CamLive:                 true,
 		Voicepack:               true,
+		OverlayWindow:           true,
 		BadWords:                []string{"đm", "dm", "vcl", "vkl", "cặc", "lồn", "địt", "fuck", "shit", "bitch", "nigger"},
 	}
 }

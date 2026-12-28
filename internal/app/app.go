@@ -99,6 +99,8 @@ type App struct {
 
 	eventCount atomic.Int64
 	actions    chan func(context.Context)
+
+	ow *OverlayWindow // nil until SetupOverlayWindow
 }
 
 func New(opt Options) (*App, error) {
@@ -637,4 +639,33 @@ func (a *App) flushEvents(ctx context.Context) {
 
 func (a *App) toast(kind, text string) {
 	a.Hub.Publish("toast", map[string]any{"kind": kind, "text": text, "at": time.Now().UnixMilli()}, false)
+}
+
+// SetupOverlayWindow prepares the auto-opened overlay window for the UI on
+// addr (host:port). open: launch it now (config overlayWindow and no
+// -no-overlay-window flag); it is then kept open (reopened at most once a
+// minute if it exits). POST /api/overlay/open (re)opens it on demand.
+func (a *App) SetupOverlayWindow(addr string, open bool) {
+	a.mu.Lock()
+	if a.ow == nil {
+		a.ow = &OverlayWindow{URL: "http://" + addr + "/overlay", DataDir: filepath.Join(a.opt.ConfigDir, "overlay-browser"), Logf: a.Logf}
+	}
+	ow := a.ow
+	a.mu.Unlock()
+	if open && a.cfg.Get().OverlayWindow {
+		if err := ow.Open(true); err != nil {
+			a.Logf("overlay window: %v (open %s in LIVE Studio / a browser instead)", err, ow.URL)
+		}
+	}
+}
+
+// OpenOverlayWindow (re)opens the overlay window (operator UI button).
+func (a *App) OpenOverlayWindow() error {
+	a.mu.Lock()
+	ow := a.ow
+	a.mu.Unlock()
+	if ow == nil {
+		return fmt.Errorf("overlay window is not available")
+	}
+	return ow.Open(true)
 }
