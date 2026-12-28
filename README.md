@@ -192,10 +192,12 @@ and 150 MB RAM per new name (names are cached). The normal zip does not contain 
   (`["-I","-X","utf8","-m","piper_tts"]`) and `piperModel` in `config.json`. `-X utf8` makes Python
   read the name on stdin as UTF-8 whatever the Windows code page; `-I` keeps environment variables and
   the current folder out of Python's import path.
-- onnxruntime needs the **Microsoft Visual C++ 2015-2022 Redistributable (x64)**, which Python does not
-  bring. Many servers have it already; `install.ps1` warns if `msvcp140.dll` / `msvcp140_1.dll` are
-  missing and then leaves `config.json` alone. Install it (admin) from
-  <https://aka.ms/vc14/vc_redist.x64.exe> and run `install.ps1 -WithPiper` again.
+- onnxruntime needs the **Microsoft Visual C++ 2015-2022 Redistributable (x64) 14.40 or newer**, which
+  Python does not bring. An older runtime is not enough: with 14.29 (common on fresh servers) Piper
+  crashes with exit code -1073741819 (0xC0000005). `install.ps1` reads the installed version from the
+  registry, warns if it is missing or older than 14.40, and leaves `config.json` alone if the test
+  sentence fails. Install the latest one (admin) from <https://aka.ms/vs/17/release/vc_redist.x64.exe>
+  and run `install.ps1 -WithPiper` again.
 - If Piper is missing or fails, names fall back to the Windows voice, then to a generic clip.
 - Licenses: `piper/NOTICE.txt` (also `THIRD-PARTY-piper-NOTICE.txt`), `piper/licenses/`, and the GPL
   source `piper/source/piper_tts-1.9.2.tar.gz` in the zip. The agent exe does not link Piper; it starts
@@ -388,8 +390,9 @@ Agent (Real)** → **Go LIVE** → đăng xuất/đăng nhập lại để kiể
 
 **Giọng đọc tên người xem (Piper, offline):** dùng bản `...-windows-amd64-piper.zip` và thêm
 `-WithPiper` khi chạy `install.ps1`. Script tự kiểm tra SHA-256 từng file, đọc thử một câu rồi ghi
-`piperPath` / `piperArgs` / `piperModel` vào `config.json`. Nếu báo thiếu `msvcp140.dll`, cài *Microsoft
-Visual C++ Redistributable x64* (cần quyền admin) rồi chạy lại. Không cần internet.
+`piperPath` / `piperArgs` / `piperModel` vào `config.json`. Cần *Microsoft Visual C++ Redistributable x64*
+bản **14.40 trở lên** (bản 14.29 cũ làm Piper crash, exit -1073741819). Nếu script báo thiếu hoặc cũ, cài
+bản mới từ <https://aka.ms/vs/17/release/vc_redist.x64.exe> (cần quyền admin) rồi chạy lại. Không cần internet.
 
 **Gỡ cài đặt:** chạy `uninstall.ps1` trong `%LOCALAPPDATA%\5RowLiveAgent`. Script hỏi trước khi xóa
 thư mục dữ liệu (cấu hình, token đã mã hóa). **Mất VPS hoặc nghi lộ token:** vào 5Row Admin → TikTok

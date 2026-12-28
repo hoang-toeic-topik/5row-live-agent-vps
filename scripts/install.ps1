@@ -22,8 +22,8 @@
        Then it runs Piper once on a test sentence (offline, about 2 s) and, if
        that works, sets piperPath / piperArgs / piperModel in the agent's
        config.json (old file kept as config.json.before-piper). Piper needs the
-       Microsoft Visual C++ 2015-2022 Redistributable (x64); the script says so
-       if it is missing.
+       Microsoft Visual C++ 2015-2022 Redistributable (x64) 14.40 or newer;
+       the script says so if it is missing or older.
   4. With -Autostart: registers a Task Scheduler task "5Row Live Agent" that
        starts the agent at YOUR logon, in your interactive desktop session,
        with -no-browser. If Windows refuses the task without admin rights, it
@@ -167,6 +167,10 @@ function Test-Piper([string]$py, [string]$model, [string]$workDir) {
   if (-not $ok) {
     $tail = ($err -split "`r?`n" | Where-Object { $_ } | Select-Object -Last 6) -join "`n    "
     Say "Piper test failed (exit $($p.ExitCode)):`n    $tail"
+    if ($p.ExitCode -eq -1073741819) {
+      Say '  0xC0000005 = access violation: almost always an old Visual C++ runtime (older than 14.40).'
+      Say '  Install https://aka.ms/vs/17/release/vc_redist.x64.exe (admin) and run install.ps1 -WithPiper again.'
+    }
   }
   Remove-Item -LiteralPath $wav -Force -ErrorAction SilentlyContinue
   return $ok
@@ -239,10 +243,21 @@ if ($WithPiper) {
   $sys = [Environment]::GetFolderPath('System')
   $vc = @('msvcp140.dll', 'msvcp140_1.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') |
     Where-Object { -not (Test-Path -LiteralPath (Join-Path $sys $_)) }
-  if ($vc) {
-    Say "WARNING: $($vc -join ', ') not found in $sys. Piper (onnxruntime) needs the Microsoft"
-    Say "  Visual C++ 2015-2022 Redistributable x64 (admin): https://aka.ms/vc14/vc_redist.x64.exe"
-    Say "  (see https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist), then run install.ps1 -WithPiper again."
+  # onnxruntime is built with VS 2022 17.10+, which needs msvcp140.dll 14.40 or newer:
+  # with an older runtime (e.g. 14.29) python.exe dies with 0xC0000005 (exit -1073741819).
+  $vcVer = $null
+  $vcKey = Get-ItemProperty -LiteralPath 'HKLM:\SOFTWARE\Microsoft\VisualStudio\14.0\VC\Runtimes\x64' -ErrorAction SilentlyContinue
+  if ($vcKey -and $null -ne $vcKey.Major -and $null -ne $vcKey.Minor) {
+    $vcVer = [version]('{0}.{1}.{2}' -f $vcKey.Major, $vcKey.Minor, [int]$vcKey.Bld)
+  }
+  $vcOld = (-not $vcVer) -or ($vcVer -lt [version]'14.40')
+  if ($vc -or $vcOld) {
+    if ($vc) { Say "WARNING: $($vc -join ', ') not found in $sys." }
+    if ($vcVer) { Say "WARNING: Visual C++ runtime x64 is $vcVer; Piper (onnxruntime) needs 14.40 or newer." }
+    else { Say 'WARNING: Visual C++ runtime x64 version not found in the registry; Piper (onnxruntime) needs 14.40 or newer.' }
+    Say '  Install the Microsoft Visual C++ 2015-2022 Redistributable x64 14.40+ (admin):'
+    Say '  https://aka.ms/vs/17/release/vc_redist.x64.exe'
+    Say '  (see https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist), then run install.ps1 -WithPiper again.'
   }
 
   $piperOk = $true
